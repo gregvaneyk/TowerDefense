@@ -92,7 +92,7 @@ function connectPanned(ctx: AudioContext, source: AudioNode, dest: AudioNode, pa
 }
 
 /** Connect a finished voice (post-envelope) to the dry bus and optional reverb send. */
-function connectOut(v: VoiceBus, node: AudioNode, pan: number, rev: number): void {
+export function connectOut(v: VoiceBus, node: AudioNode, pan: number, rev: number): void {
   connectPanned(v.ctx, node, v.out, pan);
   if (rev > 0.001) {
     const send = gainNode(v.ctx, rev);

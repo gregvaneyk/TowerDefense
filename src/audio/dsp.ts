@@ -227,8 +227,8 @@ export function createReverbImpulse(ctx: BaseAudioContext, seconds = 2.9, decay 
 }
 
 /** Soft-clip transfer curve used by the master safety WaveshaperNode. */
-export function createSoftClipCurve(drive = 0.9, length = 2049): Float32Array {
-  const curve = new Float32Array(length);
+export function createSoftClipCurve(drive = 0.9, length = 2049): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(length) as Float32Array<ArrayBuffer>;
   const denom = Math.tanh(drive);
   for (let i = 0; i < length; i++) {
     const x = (i / (length - 1)) * 2 - 1;

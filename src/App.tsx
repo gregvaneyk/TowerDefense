@@ -34,7 +34,7 @@ import {
   TitleScreen,
 } from './ui/screens';
 import { CoachCard, DeckHint, SpeedControls } from './ui/extras';
-import { ResetConfirmDialog } from './ui/lead-widgets';
+import { NightChronicle } from './ui/chronicle';
 import {
   clearSavedRun,
   defaultProgress,
@@ -52,7 +52,7 @@ import {
 import './styles/game.css';
 
 type Screen = 'title' | 'campaign' | 'game';
-type ModalKind = 'manual' | 'settings' | 'pause' | 'results' | 'confirm-reset' | null;
+type ModalKind = 'manual' | 'settings' | 'pause' | 'results' | null;
 type Speed = 1 | 2 | 3;
 type RunOutcome = 'victory' | 'defeat' | 'endless';
 
@@ -90,7 +90,7 @@ const TARGETING_LABEL: Record<TargetingMode, string> = {
 };
 
 function gradeFor(state: GameState): string {
-  if (state.endless) return '—';
+  if (state.endless || state.phase !== 'victory') return '—';
   const lost = state.stats.livesLost;
   if (lost === 0) return 'S';
   if (lost <= 3) return 'A';
@@ -158,7 +158,7 @@ export default function App() {
       selectedStats = undefined;
     }
   }
-  const isPaused = modal === 'pause' || modal === 'manual' || modal === 'settings' || modal === 'confirm-reset';
+  const isPaused = modal === 'pause' || modal === 'manual' || modal === 'settings';
   const desiredMusic = musicModeFor(screen, st);
 
   // ---------------------------------------------------------------------------
@@ -290,9 +290,6 @@ export default function App() {
     if (modal === 'pause') {
       setModal(null);
       return;
-    }
-    if (modal === 'confirm-reset') {
-      setModal('settings');
     }
   }, [modal]);
 
@@ -658,10 +655,6 @@ export default function App() {
     setModal('settings');
   }, []);
 
-  const requestReset = useCallback(() => {
-    setModal('confirm-reset');
-  }, []);
-
   const confirmReset = useCallback(() => {
     const fresh = defaultProgress();
     changeProgress(fresh);
@@ -949,19 +942,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', listener);
   }, []);
 
-  // The custom reset confirmation is rendered by the lead; handle Escape here.
-  useEffect(() => {
-    if (modal !== 'confirm-reset') return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setModal('settings');
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [modal]);
-
   // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
@@ -1011,6 +991,7 @@ export default function App() {
           progress={progress}
           reducedMotion={settings.reducedMotion}
           onContinue={() => continueRun(savedRun)}
+          savedSummary={savedRun ? { mapId: savedRun.state.mapId, difficulty: savedRun.state.difficulty, wave: savedRun.state.wave, lives: savedRun.state.lives, maxLives: savedRun.state.maxLives, endless: savedRun.state.endless } : null}
           onNewVigil={() => setScreen('campaign')}
           onOpenManual={openManual}
           onOpenSettings={openSettings}
@@ -1020,8 +1001,7 @@ export default function App() {
       {showCampaign && (
         <CampaignScreen
           progress={progress}
-          initialMapId={st?.mapId ?? (progress.maps.sundered ? 'sundered' : 'frostgate')}
-          initialDifficulty="warden"
+          initialMapId={st?.mapId}
           reducedMotion={settings.reducedMotion}
           onStart={(mapId, difficulty) => startGame(mapId, difficulty)}
           onBack={() => setScreen('title')}
@@ -1095,6 +1075,7 @@ export default function App() {
                   />
                 </div>
               </div>
+              <NightChronicle state={st} />
             </section>
             <aside className="ff-game__sidebar" aria-label="Tower forge and watch report">
               <GameSidebar
@@ -1130,7 +1111,7 @@ export default function App() {
           settings={settings}
           onChange={updateSettings}
           onClose={closeTransientModal}
-          onResetProgress={requestReset}
+          onResetProgress={confirmReset}
           reducedMotion={settings.reducedMotion}
         />
       )}
@@ -1151,13 +1132,6 @@ export default function App() {
           onOpenSettings={openSettings}
           onRestart={() => startGame(st.mapId, st.difficulty)}
           onAbandon={abandonRun}
-        />
-      )}
-
-      {modal === 'confirm-reset' && (
-        <ResetConfirmDialog
-          onCancel={() => setModal('settings')}
-          onConfirm={confirmReset}
         />
       )}
 

@@ -1,0 +1,36 @@
+/* Frostfall — canvas stage. Owned by the renderer agent. */
+.ff-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #03060d;
+  border-radius: inherit;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ff-canvas__surface {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* If the host ever renders the canvas in a fixed-height frame, still fill it. */
+.ff-canvas--fill {
+  aspect-ratio: auto;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-canvas__surface {
+    cursor: default;
+  }
+}

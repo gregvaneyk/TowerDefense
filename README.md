@@ -34,6 +34,24 @@ npm run preview
 
 ---
 
+## Screenshot tour
+
+![Frostfall title screen — the moonlit northern citadel, aurora and falling snow](docs/screenshots/01-title.png)
+
+![Campaign pass selection — three handcrafted maps, sealed passes and difficulties](docs/screenshots/02-campaign.png)
+
+![In-game view — four Rangers on Frostgate Pass, tower forge, wave intel, hero abilities and the Long Night rail](docs/screenshots/03-game-prep.png)
+
+![Wave 20 — the Hollow King, mixed mastered towers, active abilities and boss health bar](docs/screenshots/05-boss-battle.png)
+
+![Victory results — grade seal, statistics, new best and the next pass unsealed](docs/screenshots/08-victory.png)
+
+More screenshots — mastery choice, Field Manual, settings, endless results, unlocked campaign — live in
+[docs/screenshots](docs/screenshots/). A full QA write-up with measured results and known limitations is in
+[docs/QA_REPORT.md](docs/QA_REPORT.md).
+
+---
+
 ## The game
 
 - **3 handcrafted maps** — Frostgate Pass, The Sundered Reach, and The Hollow Crown — each with its own landscape,
@@ -125,7 +143,7 @@ patterns return with endlessly scaling health — and no final dawn.
 | --- | --- | --- | --- | --- | --- |
 | Wanderer (Story) | 0.80× | 0.94× | 1.12× | 1.25× | 0.8× |
 | Warden (Standard) | 1.00× | 1.00× | 1.00× | 1.00× | 1.0× |
-| Nightmare (Hard) | 1.34× | 1.08× | 0.95× | 0.70× | 1.65× |
+| Nightmare (Hard) | 1.28× | 1.05× | 0.97× | 0.75× | 1.60× |
 
 ---
 
@@ -173,7 +191,7 @@ src/
     maps.ts    3 handcrafted 32×18 maps, terrain, rounded path sampling
     engine.ts  stepGame, commands, events, auras, statuses, bosses, progression
   render/      Canvas 2D world renderer: map art, towers, enemies, weather, effects
-  ui/          React interface: title/campaign/modals, HUD, sigils, lead widgets
+  ui/          React interface: title/campaign/modals, HUD, sigils, first-watch coach and chronicle
   audio/       Procedural WebAudio music engine + SFX
   state/       localStorage progress/settings/saved-run helpers
   styles/      Design tokens and layout CSS
@@ -188,7 +206,14 @@ src/
 - **Persistence** uses `localStorage` keys: `frostfall.progress.v1`, `frostfall.settings.v1`, `frostfall.run.v1`.
 
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full contracts and [PROGRESS.md](PROGRESS.md) for the build
-log and continuity notes.
+log and continuity notes. Deeper notes:
+
+- [ENGINE_NOTES.md](docs/ENGINE_NOTES.md) — simulation conventions, rules, test map, balance tuning history.
+- [RENDERER_NOTES.md](docs/RENDERER_NOTES.md) — Canvas architecture, event/effect pipeline, performance and art modules.
+- [HUD_NOTES.md](docs/HUD_NOTES.md) — in-game components, props, overlay layout, interaction notes.
+- [SCREENS_NOTES.md](docs/SCREENS_NOTES.md) — title/campaign/modals contract and 99-check UI audit.
+- [AUDIO_NOTES.md](docs/AUDIO_NOTES.md) — original procedural scores, event-to-SFX mapping, measured levels.
+- [QA_REPORT.md](docs/QA_REPORT.md) — test evidence, screenshots, bug fixes, limitations and reproduction steps.
 
 ---
 
@@ -202,6 +227,7 @@ npm test            # Vitest simulation tests
 npm run balance     # headless auto-play balance report
 npm run build       # production bundle in dist/
 npm run test:e2e    # Playwright browser tests against system Chrome
+npm run screenshots # capture docs/screenshots (dev server running)
 ```
 
 Playwright uses the system Chrome at `C:\Program Files\Google\Chrome\Application\chrome.exe` by default; override with

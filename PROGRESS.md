@@ -1,7 +1,7 @@
 # Frostfall — Build Progress & Continuity Notes
 
-> Working log for the build. Updated after every stage and committed to GitHub so work can resume from any point.
-> Last updated: 2026-12-25 20:46 (WIP checkpoint — engine + art/HUD/audio/screens files landing; integration underway)
+> Working log and hand-off for the build. Every stage was committed and pushed to GitHub so work can resume from any
+> point. Last updated: 2026-12-25 (final stage 8).
 
 ## Mission
 
@@ -9,104 +9,150 @@ Build **Frostfall: The Last Bastion** — an original, modern dark-fantasy tower
 Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the browser, polished, tested, and saved in
 `https://github.com/gregvaneyk/TowerDefense.git`.
 
-## Current status
+## Current status — COMPLETE
 
 | Stage | Description | State |
 | --- | --- | --- |
-| 0 | GitHub access verified; repository cloned | ✅ done — dry-run push passed, first real push below |
-| 1 | Foundation: Vite + React + TypeScript scaffold, design contracts, map data | ✅ done |
-| 2 | Simulation engine: towers, enemies, waves, abilities, economy, pathing | 🔄 engine.ts written & smoke-tested; engine3 writing tests/balance (task-1) |
-| 3 | Canvas renderer: map art, towers, enemies, projectiles, weather, effects | 🔄 terrain/decor/tower/enemy art written; GameCanvas/index pending (renderer) |
-| 4 | Interface: title, campaign select, HUD, tower shop/inspector, modals | 🔄 HUD TSX/CSS + screens TSX + menu art written; screens CSS pending |
-| 5 | Audio: generated music and SFX with volume controls | 🔄 synth/music/dsp written; index pending (audio) |
-| 6 | Integration: game loop, input, save/resume, progression, balance pass | 🔄 App.tsx/game.css/storage/tests written; typecheck pending |
-| 7 | QA: unit tests, browser E2E, screenshots, performance & accessibility | ⬜ pending |
-| 8 | Documentation, final commit and push | ⬜ pending |
+| 0 | GitHub access verified; repository cloned | ✅ done — commit `74c1344` |
+| 1 | Foundation: Vite + React + TypeScript scaffold, design contracts, map/data content | ✅ done — commit `65977f1` |
+| 2 | Simulation engine: towers, enemies, waves, abilities, economy, statuses, bosses | ✅ done — 42/42 tests |
+| 3 | Canvas renderer: map art, towers, enemies, projectiles, weather, effects | ✅ done — integrated, stress-tested, 0 runtime errors |
+| 4 | Interface: title, campaign select, HUD, tower shop/inspector, manual, settings, pause, results | ✅ done — integrated E2E |
+| 5 | Audio: original procedural score + 35 SFX, volume/mute controls | ✅ done — 23/23 tests, real-Chrome audio QA |
+| 6 | Integration: game loop, hotkeys, save/resume, progression, balance pass | ✅ done — see below |
+| 7 | QA: unit tests, browser E2E, screenshots, layout/accessibility, balance | ✅ done — 72 unit + 6 E2E, 11 screenshots |
+| 8 | Documentation, screenshots, final commit and push | ✅ done — see git log |
 
-## Access verification (start here after any interruption)
+## What is in the repository
+
+- **Game:** 3 maps × 20 waves × 3 difficulties; 6 tower families × 3 tiers × 2 masteries; 10 enemy archetypes incl.
+  4 bosses; 3 active abilities; Endless after victory; campaign unlocks; per-map/difficulty records; autosave/resume;
+  settings/comfort; fully procedural WebAudio score and SFX.
+- **Source:** `src/game/` pure simulation, `src/render/` Canvas world, `src/ui/` screens + HUD + sigils, `src/audio/`
+  WebAudio engine, `src/state/` persistence, `src/App.tsx` integration.
+- **Tests:** `src/game/engine.test.ts` (42), `src/state/storage.test.ts` (7), `src/audio/audio.test.ts` (23), and
+  `tests/game.spec.ts` (6 Playwright end-to-end scenarios).
+- **Scripts:** `npm run dev|build|preview|typecheck|test|test:e2e|balance|screenshots`.
+- **Docs:** `README.md`, `docs/ARCHITECTURE.md`, `ENGINE_NOTES.md`, `RENDERER_NOTES.md`, `HUD_NOTES.md`,
+  `SCREENS_NOTES.md`, `AUDIO_NOTES.md`, `QA_REPORT.md`, `docs/screenshots/` (11 PNGs, 1440×900), `docs/DEVLOG.md`.
+- **Supporting files:** `scripts/balance.ts` (headless auto-player), `scripts/capture.mjs`, `playwright.config.ts`,
+  `public/favicon.svg`.
+
+## Last verified results
+
+- `npm run typecheck` → 0 errors.
+- `npm test` → **72/72** (engine 42, storage 7, audio 23).
+- `npm run test:e2e` → **6/6** in ~1.0 min (Chromium, 1440×900; system Chrome).
+- `npm run build` → success (JS ~844 kB / 244 kB gzip; CSS ~254 kB / 84 kB gzip; self-hosted fonts).
+- Production preview smoke on `:4174` → title → campaign → game → towers → wave; 0 console/page errors, 0 bad requests.
+- `npm run balance` → Wanderer 3/3 wins, Warden 3/3 wins, Nightmare clears 19/20 on every map, final boss at 0–7%.
+- `npm run screenshots` → 11 screenshots written to `docs/screenshots/`.
+- Zero page/console errors across scripts, E2E and manual browser runs after favicon fix.
+
+## Access verification (if you resume work)
 
 - Repository: `https://github.com/gregvaneyk/TowerDefense.git` (public, default branch `main`).
 - Local path: `D:\Google Drive\Documents\deepseek-harness\default-workspace\TowerDefense`.
-- Credentials: Git Credential Manager is configured and authenticated; `git push --dry-run` succeeded.
+- Credentials: Git Credential Manager is configured and authenticated; pushes succeeded repeatedly during the build.
 - Remote: `origin` → the URL above. Git identity: `viperce <50556094+viperce@users.noreply.github.com>`.
-- Verify with: `git status --short --branch`, `git log --oneline -5`, `git ls-remote origin`.
 - GitHub CLI (`gh`) is not installed; use `git` and the GitHub REST API via PowerShell.
+- Verify with: `git status --short --branch`, `git log --oneline -8`, `git ls-remote origin`.
 
-## Resume checklist
+## Resume / maintenance checklist
 
-1. Read this file fully, then `docs/DEVLOG.md` and `docs/DESIGN.md`.
-2. `cd` into the repo and run `npm install` if `node_modules` is missing.
-3. Run `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:e2e` to see the last known state.
-4. Pick up the first 🔄 or ⬜ stage in the table above.
-5. Commit and push every completed stage (message `stage N: ...`), updating this file.
+1. `cd TowerDefense`; `npm install` if `node_modules` is missing (Node 20+; developed on Node 26).
+2. Run `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` to confirm the baseline.
+3. Start `npm run dev` (http://127.0.0.1:4173) and play; `npm run screenshots` regenerates the docs gallery when the
+   dev server is running.
+4. For balance changes, edit `src/game/data.ts`, then run `npm run balance` and the unit tests; table lives in
+   `docs/ENGINE_NOTES.md`, README and `docs/QA_REPORT.md`.
+5. Commit and push any changes; keep `PROGRESS.md` / `docs/DEVLOG.md` updated.
 
 ## Environment facts
 
-- Windows, PowerShell (`pwsh`), Node v26.15.0, npm 11.21.3, Git 2.56.1.
-- Chrome: `C:\Program Files\Google\Chrome\Application\chrome.exe` (use via `playwright-core`).
-- Vite dev/preview server: `http://127.0.0.1:4173`.
-- DSH Web GUI (not the game): `http://127.0.0.1:53175`.
-- Approval prompts are disabled in this session; do not request escalation.
+- Windows, PowerShell (`pwsh`), Node v26.15.0, npm 11.21.3, Git 2.56.1, Chrome at
+  `C:\Program Files\Google\Chrome\Application\chrome.exe`.
+- Vite dev/preview default: `http://127.0.0.1:4173`; preview smoke used `:4174`.
+- Playwright config uses system Chrome; set `CHROME_PATH` elsewhere.
+- DSH Web GUI (not the game) was `http://127.0.0.1:53175`; approval prompts were disabled.
 
-## Working rules
+## Working rules used
 
-- All progress goes into the GitHub repo; commit at every stage boundary with a descriptive message.
-- Keep gameplay logic in `src/game/` pure and testable; keep rendering in `src/render/`, UI in `src/ui/`.
-- Original IP only: no Warcraft names, art, audio, or trademarks. Inspiration is mechanical and tonal.
-- Definition of done for the game: 3 maps × 20 waves × 3 difficulties, 6 tower families with 2 masteries each,
-  10 enemy archetypes including 4 bosses, 3 active abilities, saves/progress, generated audio, tested in a real browser.
+- All progress went into the GitHub repo; stages 0, 1 and a WIP checkpoint were committed and pushed before the final
+  commit. Remaining final files are in the last commit.
+- Gameplay logic stays pure/testable in `src/game/`; rendering in `src/render/`; UI in `src/ui/`.
+- Original IP only: no Warcraft names, art, audio, or trademarks. “Inspired by classic Warcraft III custom TD maps” is
+  stated as inspiration and non-affiliation only.
+- Definition of done: 3 maps × 20 waves × 3 difficulties, 6 tower families with 2 masteries, 10 enemy types incl.
+  4 bosses, 3 abilities, saves/progress, generated audio, tested in a real browser. All met.
 
 ## Stage notes
 
 ### Stage 0 — GitHub access & scaffold
+- Cloned empty repo (initial README); confirmed HTTPS push access; installed React 19, Vite, TS, lucide-react,
+  self-hosted Cinzel/Manrope fonts, Vitest, tsx, Playwright; Vite/TS scaffold and `.gitignore`.
+- Pushed `74c1344` ("stage 0: scaffold project and record build progress").
 
-- Cloned empty repo (only a 30-byte README).
-- Confirmed HTTPS push access via `git push --dry-run` after Git Credential Manager authentication.
-- Installed React 19, Vite, TypeScript, lucide-react, self-hosted Cinzel/Manrope fonts, Vitest, tsx, Playwright Core.
-- Created Vite/TS project files and `.gitignore`.
+### Stage 1 — Foundation
+- Wrote `types.ts`, `maps.ts` (3 maps, 32×18, rounded path sampling, ASCII validation, lengths 2994/3058/3346 px),
+  `data.ts` (full roster/waves/abilities/difficulties), `ARCHITECTURE.md`, `base.css`, `storage.ts`, `storage.test.ts`.
+- Pushed `65977f1` ("stage 1: game contracts, maps, content data, design tokens and storage").
 
-### Stage 1 — Foundation ✅
+### Stages 2–5 — Parallel team build
+- Shared team tasks: task-1 engine, task-2 renderer, task-3 screens, task-4 HUD, task-5 audio.
+- Engine: `engine2` wrote `src/game/engine.ts`; `engine3` added 42 tests; lead fixed test assumptions and added
+  `scripts/balance.ts`.
+- Renderer: full Canvas art/effect modules + `GameCanvas`/`renderer.ts`; lead fixed one TS narrowing issue and
+  exercised all masteries + Wave 20 + all maps.
+- Screens: `menu-art.tsx`, `menu-manual.tsx`, `screens.tsx`, `screens.css` (title/campaign/manual/settings/pause/
+  results + sound); lead fixed locked-map selection and removed a duplicate reset-confirm path.
+- HUD: `hud.tsx`/`sigils.tsx`/`hud.css`; lead added `extras.tsx` (Tempo, coach), `chronicle.tsx` (Long Night rail),
+  layout in `game.css`, and wired all props in `App.tsx`.
+- Audio: complete WebAudio engine, 6 scores, 35 SFX, tests and `AUDIO_NOTES.md`.
+- A WIP checkpoint was pushed as `1be06c5` ("wip: engine, renderer art, HUD, audio and screens landing").
 
-- Wrote `src/game/types.ts` (all shared contracts), `src/game/maps.ts` (3 handcrafted 32×18 maps, rounded path
-  sampling, terrain generation, previews), `src/game/data.ts` (6 tower families × 3 tiers × 2 masteries, 10 enemy
-  types incl. 4 bosses, 20 handcrafted waves + endless scaling, 3 abilities, 3 difficulties, 3 maps).
-- Validated map ASCII grids and path lengths (2994 / 3058 / 3346 px).
-- Wrote `docs/ARCHITECTURE.md` with engine/renderer/UI/audio contracts and design direction.
-- Wrote `src/styles/base.css` (design tokens, reset, base animations) and `src/state/storage.ts` (progress,
-  settings, saved run, unlocks, run recording).
-- Installed dependencies; registered 5 parallel shared tasks for engine, renderer, screens, HUD, audio.
-- Note: first `engine` subagent failed with a transport error before writing files; replaced by `engine2`
-  and reassigned task-1.
+### Stage 6 — Integration & tuning
+- `App.tsx`: fixed-step 60 Hz loop, speed 1×/2×/3×, hotkeys (1–6, Q/W/E, Space/N, P, Esc, M, U, F), placement,
+  inspector actions, targeting, abilities, pause, settings, save/resume, autosave, campaign records/unlocks, endless,
+  results, first-run coach, diagnostics bridge `window.__FROSTFALL__` for QA.
+- Bugs fixed: favicon 404; sealed-pass click deselecting valid pass; double reset confirmation; defeat grade S;
+  campaign default locked map; board/sidebar alignment via tall-viewport chronicle; audio engine TS; ranger tier
+  comparison; Vite config typing.
+- Balance tuned (boss HP/leaks, Nightmare multipliers) so Warden bot wins all maps and Nightmare reaches final boss;
+  details in `docs/ENGINE_NOTES.md` and README.
 
-### Stage 2–5 — In progress (parallel agents)
+### Stage 7 — QA
+- 72 unit tests, 6 Playwright E2E scenarios, layout probes at 1440×900/1280×720/1024×768, stress combat run, all-map
+  runs, production preview smoke, audio measurements, screenshot tour.
+- See `docs/QA_REPORT.md` for full evidence, fixes and known limitations.
 
-- **Engine (task-1, owner engine2):** `src/game/engine.ts`, tests, balance script.
-- **Renderer (task-2, owner renderer):** `src/render/**`, canvas art/effects.
-- **Screens (task-3, owner screens):** `src/ui/screens.tsx` + CSS — title/campaign/manual/settings/pause/results.
-- **HUD (task-4, owner hud):** `src/ui/hud.tsx`, `sigils.tsx` + CSS — in-game interface.
-- **Audio (task-5, owner audio):** `src/audio/**` — procedural music and SFX.
-- **Lead (next):** `src/App.tsx`, `src/styles/game.css`, game loop, hotkeys, save/resume, integration, tests,
-  README, screenshots, final commits.
+### Stage 8 — Documentation & delivery
+- Final README with screenshot gallery and notes; QA report; engine/renderer/HUD notes; dev log; screenshot files;
+  cleanup of fallback/temp/preview/scratch files; final commit and push.
 
-## Continuity notes / gotchas
+## Continuity warnings / gotchas
 
-- `npm install` may print an `esbuild` install-scripts warning; verify `npm run build` still works, approve only if needed.
-- Git Credential Manager can pause ~30–120s on first push while authenticating; allow a generous timeout.
-- The repository started with a minimal `README.md`; it will be replaced with proper documentation at Stage 8.
-- Do not commit `node_modules`, `dist`, test artifacts, or `screenshots/` (ignored).
-- Agent tasks live on the shared team task board (`team_task_list`): task-1 engine, task-2 renderer, task-3
-  screens, task-4 hud, task-5 audio. Check `team_task_list` and `list_agents` after a reconnect.
-- Current build state: game content/data/maps/storage exist; App, UI, renderer, engine and audio are being written
-  in parallel. Once agents finish, integrate App against the exported props documented in `docs/*_NOTES.md`.
-- **Transport failures observed (important for resume):** subagents may die with `TRANSPORT` after writing files but
-  before finishing. Check the filesystem before assuming nothing was done.
-  - `engine` died with no files → replaced by `engine2`; `engine2` wrote `src/game/engine.ts` then died → `engine3`
-    is verifying/testing (task-1 owner engine3).
-  - `hud` wrote `hud.tsx`/`sigils.tsx` then died → `hud2` finished `hud.css` (task-4 owner hud2).
-  - `screens` produced `menu-art.tsx`/`menu-manual.tsx`/`screens.tsx`; CSS pending. A fallback `screens2` is writing
-    `src/ui/screens-lead.tsx` as a safety net (not used unless the primary stalls).
-- Lead wrote `src/App.tsx` (game loop, hotkeys, saves, results, debug QA API `window.__FROSTFALL__`),
-  `src/styles/game.css`, `src/ui/extras.tsx`, `src/ui/lead-widgets.tsx`, `src/state/storage.test.ts`,
-  `playwright.config.ts`, README draft.
-- App currently fails typecheck only because `src/audio/index.ts`, `src/render/index.ts`/`GameCanvas.tsx`,
-  `src/ui/screens.css` and a few screen modules are still being written. Next: compile, run dev, screenshot, fix.
+- **Subagent TRANSPORT failures:** `engine`, `engine2`, `hud`, `renderer`, `engine3`, `hud2` each delivered files and
+  then failed with a transport error before finishing. Always inspect the filesystem after a failure; `engine3`'s
+  test suite was finished/fixed by the lead, `hud2` CSS landed, `engine3` docs were authored by lead. No unfinished
+  agent is needed for the final build.
+- **Google Drive / file locks:** editing some existing files with `apply_patch` intermittently failed with Win32 EIO
+  sharing violations; writes sometimes succeeded on retry or via PowerShell `[IO.File]::WriteAllText`. This affected
+  editing only, never runtime.
+- **Screenshots/visual review:** the model had no image input; visual checks used DOM geometry, computed styles,
+  pixel/luminance stats and ASCII previews. Screenshots are committed for a human glance.
+- **Nightmare:** auto-player loses at Wave 20 with final boss at 0–7%. Intended hard; tune `DIFFICULTIES.nightmare`
+  if playtesting says it is unfair.
+- **No live deployment URL:** repo is complete and buildable; hosting (e.g. GitHub Pages) still needs enabling on the
+  repo/host. `vite.config.ts` uses `base: './'` so `dist/` is portable.
+- **Temp artifacts removed:** `_qa/`, `_preview/`, `_hud-preview/`, `test-results/`, `screens-lead.*`,
+  `lead-widgets.tsx`, scratch scripts were deleted before the final commit. `dist/`, `node_modules/`, and root
+  `screenshots/` are git-ignored; `docs/screenshots/` is committed.
+
+## Good next steps (optional)
+
+1. Have a sighted human review `docs/screenshots/` and play one full Warden run for feel; tune ability numbers or
+   Nightmare if needed.
+2. Add a GitHub Actions workflow (typecheck/unit/E2E) and optionally enable Pages to publish `dist/`.
+3. Consider route-level code splitting for the large single JS chunk.
+4. Add Firefox/WebKit runs to Playwright and a small mobile-portrait layout.

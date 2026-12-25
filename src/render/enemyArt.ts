@@ -1213,7 +1213,7 @@ function drawBoneTyrant(ctx: CanvasRenderingContext2D, s: number): void {
   }
 
   // crown of great horns
-  const horns: Array<[number, number, number, number, number, number]> = [
+  const horns: Array<[number, number, number, number, number, number, number, number]> = [
     [-2, -9, -20, -24, -15, -11, -3, -5],
     [2, -10, -12, -34, -4, -24, 2, -8],
     [6, -8, -4, -38, 4, -30, 9, -8],
@@ -1461,7 +1461,7 @@ function drawPaleMatriarch(ctx: CanvasRenderingContext2D, s: number): void {
   ctx.stroke();
 
   // tall ice tiara
-  const shards: Array<[number, number, number, number, number]> = [
+  const shards: Array<[number, number, number, number, number, number, number, number]> = [
     [10, -6, 0, -19, 9, -8, 6, -5],
     [12, -8, 5, -27, 14, -8, 12, -4],
     [16, -9, 14, -31, 22, -9, 19, -5],
@@ -1675,7 +1675,7 @@ function drawHollowKing(ctx: CanvasRenderingContext2D, s: number): void {
   }
 
   // the great crown: jagged black-iron spikes with gold rims and violet gems
-  const crown: Array<[number, number, number, number, number, number, number, number]> = [
+  const crown: Array<[number, number, number, number, number, number, number, number, number, number]> = [
     [4, -9, -12, -24, -26, -34, -18, -16, -6, -7],
     [6, -10, -8, -32, -18, -48, -6, -34, 0, -10],
     [10, -11, 0, -38, -2, -58, 8, -40, 10, -12],
@@ -1862,3 +1862,19 @@ export const ENEMY_SPRITE_SCALE = SPRITE_SCALE;
 
 /** No-op wrapper documenting the mixHex import for future palettes. */
 export { mixHex };
+
+/* White-hot hit-flash copy, cached per enemy type. */
+const flashCache = new Map<EnemyType, HTMLCanvasElement>();
+
+export function getEnemyFlash(type: EnemyType): HTMLCanvasElement {
+  const hit = flashCache.get(type);
+  if (hit) return hit;
+  const base = getEnemySprite(type);
+  const { canvas, ctx } = makeCanvas(base.canvas.width, base.canvas.height);
+  ctx.drawImage(base.canvas, 0, 0);
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.fillStyle = 'rgba(255,250,236,0.92)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  flashCache.set(type, canvas);
+  return canvas;
+}

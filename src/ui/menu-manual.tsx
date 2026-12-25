@@ -55,7 +55,7 @@ export interface ManualTabDef {
 export const MANUAL_TABS: ManualTabDef[] = [
   { id: 'basics', label: 'The Watch', blurb: 'How a vigil is kept', kicker: 'Chapter I', icon: Shield },
   { id: 'controls', label: 'Controls & Hotkeys', blurb: 'Mouse, keys and focus', kicker: 'Chapter II', icon: Keyboard },
-  { id: 'towers', label: 'Towers', blurb: 'Six families, two masteries each', kicker: 'Chapter III', icon: Swords },
+  { id: 'towers', label: 'Towers', blurb: 'Six families · two masteries', kicker: 'Chapter III', icon: Swords },
   { id: 'bestiary', label: 'Enemies & Bosses', blurb: 'Ten foes, four crowns', kicker: 'Chapter IV', icon: Skull },
   { id: 'abilities', label: 'Abilities', blurb: 'Three powers of the North', kicker: 'Chapter V', icon: Sparkles },
   { id: 'progression', label: 'Progression', blurb: 'Passes, trials and records', kicker: 'Chapter VI', icon: Trophy },

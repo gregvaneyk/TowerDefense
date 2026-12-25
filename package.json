@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "balance": "tsx scripts/balance.ts"
+    "balance": "tsx scripts/balance.ts",
+    "screenshots": "node scripts/capture.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^6.0.0",

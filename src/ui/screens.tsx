@@ -166,13 +166,20 @@ interface ModalLayerOptions {
 function useModalLayer({ onEscape, initialFocusRef }: ModalLayerOptions) {
   const id = useId();
   const panelRef = useRef<HTMLDivElement | null>(null);
+  // Captured once per mounted layer: StrictMode's simulated remount must not
+  // overwrite the opener with the dialog's own initial focus.
+  const restoreRef = useRef<HTMLElement | null>(null);
   const cfg = useRef({ onEscape, initialFocusRef });
   cfg.current = { onEscape, initialFocusRef };
 
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return undefined;
-    const restore = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (restoreRef.current === null) {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && !panel.contains(active)) restoreRef.current = active;
+    }
+    const restore = restoreRef.current;
     if (!modalStack.includes(id)) modalStack.push(id);
     modalPanels.set(id, panel);
     lockBodyScroll();
@@ -218,16 +225,22 @@ function useModalLayer({ onEscape, initialFocusRef }: ModalLayerOptions) {
       const i = modalStack.lastIndexOf(id);
       if (i >= 0) modalStack.splice(i, 1);
       modalPanels.delete(id);
-      const fallback = restore && restore.isConnected ? restore : null;
-      if (fallback) {
-        window.requestAnimationFrame(() => {
-          if (fallback.isConnected) fallback.focus({ preventScroll: true });
-        });
-      } else {
+      // Hand focus back deliberately. If another modal is now on top:
+      //  - closing a nested dialog returns focus to its trigger inside the parent layer;
+      //  - swapping one modal for another leaves focus wherever the new layer put it.
+      window.requestAnimationFrame(() => {
         const topId = modalStack[modalStack.length - 1];
         const top = topId ? modalPanels.get(topId) : null;
-        if (top && top.isConnected) window.requestAnimationFrame(() => top.focus({ preventScroll: true }));
-      }
+        if (top && top.isConnected) {
+          if (restore && restore.isConnected && top.contains(restore)) {
+            restore.focus({ preventScroll: true });
+          } else if (!top.contains(document.activeElement)) {
+            top.focus({ preventScroll: true });
+          }
+          return;
+        }
+        if (restore && restore.isConnected) restore.focus({ preventScroll: true });
+      });
     };
   }, [id]);
 
@@ -243,6 +256,7 @@ interface ModalShellProps {
   onEscape?: () => void;
   onBackdrop?: () => void;
   initialFocusRef?: RefObject<HTMLElement | null>;
+  reducedMotion?: boolean;
   children: ReactNode;
 }
 
@@ -255,14 +269,16 @@ function ModalShell({
   onEscape,
   onBackdrop,
   initialFocusRef,
+  reducedMotion,
   children,
 }: ModalShellProps) {
   const { panelRef } = useModalLayer({ onEscape, initialFocusRef });
   return createPortal(
     <div
       className={cx('ff-modal-backdrop', backdropClassName)}
+      data-reduced-motion={reducedMotion ? 'true' : undefined}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && onBackdrop) onBackdrop();
+        if (event.button === 0 && event.target === event.currentTarget && onBackdrop) onBackdrop();
       }}
     >
       <div
@@ -564,6 +580,8 @@ export function CampaignScreen({
   const diffRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const selectMap = (next: MapId) => {
+    // A sealed pass stays inert — clicking it must never clear the current valid selection.
+    if (!isMapUnlocked(progress, next)) return;
     if (mapIdProp === undefined) setInnerMapId(next);
     onMapChange?.(next);
   };
@@ -925,6 +943,7 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   tone?: 'danger' | 'default';
   icon?: 'warning' | 'restart' | 'trash' | 'abandon';
+  reducedMotion?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -947,6 +966,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   tone = 'danger',
   icon = 'warning',
+  reducedMotion,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -964,6 +984,7 @@ export function ConfirmDialog({
       onEscape={onCancel}
       onBackdrop={onCancel}
       initialFocusRef={cancelRef}
+      reducedMotion={reducedMotion}
       className="ff-modal-panel--confirm"
       backdropClassName="ff-modal-backdrop--confirm"
     >
@@ -1060,6 +1081,7 @@ export function ManualModal({ onClose, initialTab = 'basics', wave, reducedMotio
       labelledBy={titleId}
       onEscape={onClose}
       onBackdrop={onClose}
+      reducedMotion={reducedMotion}
       className="ff-modal-panel--manual ff-manual-panel"
       backdropClassName="ff-manual-backdrop"
     >
@@ -1219,6 +1241,7 @@ export function SettingsModal({ settings, onChange, onClose, onResetProgress, re
         describedBy={introId}
         onEscape={onClose}
         onBackdrop={onClose}
+        reducedMotion={reducedMotion}
         className="ff-modal-panel--settings ff-settings-panel"
         backdropClassName="ff-settings-backdrop"
       >
@@ -1386,6 +1409,7 @@ export function SettingsModal({ settings, onChange, onClose, onResetProgress, re
           message="This clears every gate you have held, every best score, endless record and unlocked pass on this device. It cannot be undone."
           confirmLabel="Erase everything"
           cancelLabel="Keep my records"
+          reducedMotion={reducedMotion}
           onConfirm={() => {
             setConfirmReset(false);
             onResetProgress?.();
@@ -1462,6 +1486,7 @@ export function PauseModal({
         labelledBy={titleId}
         onEscape={onResume}
         onBackdrop={onResume}
+        reducedMotion={reducedMotion}
         className="ff-modal-panel--pause"
         backdropClassName="ff-modal-backdrop--pause"
       >
@@ -1563,6 +1588,7 @@ export function PauseModal({
         <ConfirmDialog
           icon="restart"
           tone="danger"
+          reducedMotion={reducedMotion}
           title="Restart this vigil?"
           message={
             <>
@@ -1584,6 +1610,7 @@ export function PauseModal({
         <ConfirmDialog
           icon="abandon"
           tone="danger"
+          reducedMotion={reducedMotion}
           title="Abandon the vigil?"
           message={
             <>

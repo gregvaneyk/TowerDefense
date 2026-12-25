@@ -533,7 +533,7 @@ function drawBase(ctx: CanvasRenderingContext2D, tier: TierKey): void {
     leafSigil(ctx, -13, -22, 3.8, p.trim);
     cloth(ctx, [7, -32, 19, -32, 19, -11, 15, -6, 13, -11, 7, -8], p.bannerA, p.bannerB, p.trim);
     leafSigil(ctx, 13, -22, 3.8, p.trim);
-    if (tier === '3' || (tier !== '4a' && tier !== '4b')) {
+    if ((tier as string) !== '4a' && (tier as string) !== '4b') {
       // horn
       ctx.save();
       ctx.translate(27, -34);

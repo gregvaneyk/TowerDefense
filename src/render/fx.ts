@@ -895,6 +895,12 @@ export class FxSystem {
     this.addP('dot', x + (Math.random() - 0.5) * 8, y - Math.random() * 4, (Math.random() - 0.5) * 14 - 6, -16 - Math.random() * 24, 0.7 + Math.random() * 0.8, 2.6 + Math.random() * 2.6, color, { additive: true, drag: 0.5, sizeEnd: 0.6 });
   }
 
+  /** A soft healing pulse emanating from a healer's aura. */
+  healPulse(x: number, y: number, radius: number, color = '#8ff2c2'): void {
+    this.addRing(x, y, 12, radius, 0.95, color, { width: 2.8, fill: 0.05, layer: 'ground', ease: 0.85 });
+    this.embers(x, y, 6, color, 1, 0.7);
+  }
+
   ambientSpeck(x: number, y: number, color = '#9fe8ff'): void {
     if (this.particles.length > this.maxParticles * 0.86) return;
     this.addP('dot', x + (Math.random() - 0.5) * 6, y + (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 10, -6 - Math.random() * 12, 0.9 + Math.random() * 0.8, 2.2 + Math.random() * 2.4, color, { additive: true, drag: 0.4, sizeEnd: 0.5 });

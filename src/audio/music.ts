@@ -12,7 +12,7 @@
  * lament, so all six cues feel like one world.
  */
 
-import { clamp, mulberry32 } from './dsp';
+import { mulberry32 } from './dsp';
 import {
   makeVoiceBus,
   playBell,
@@ -62,6 +62,12 @@ interface MusicDef {
   fadeIn: number;
   /** Default fade-out used when another mode replaces it. */
   fadeOut: number;
+  /**
+   * Session output trim (per-mode mix gain) applied before the music bus, so
+   * the six scores sit at a comparable perceived loudness at the same slider
+   * value. Tuned with an analyser in Chrome (see docs/AUDIO_NOTES.md).
+   */
+  gain: number;
   wind?: { level: number; cutoff: number };
   scheduleBar: BarScheduler;
 }
@@ -867,32 +873,32 @@ function scheduleDefeat(c: BarCtx): void {
 
 export const MUSIC_DEFS: Readonly<Record<MusicMode, MusicDef>> = {
   menu: {
-    bpm: 54, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 1.8, fadeOut: 2.2,
+    bpm: 54, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 1.8, fadeOut: 2.2, gain: 0.72,
     wind: { level: 0.032, cutoff: 520 },
     scheduleBar: scheduleMenu,
   },
   campaign: {
-    bpm: 72, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 1.4, fadeOut: 1.9,
+    bpm: 72, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 1.4, fadeOut: 1.9, gain: 1.75,
     wind: { level: 0.026, cutoff: 560 },
     scheduleBar: scheduleCampaign,
   },
   battle: {
-    bpm: 100, beatsPerBar: 4, barsPerLoop: 16, fadeIn: 0.8, fadeOut: 1.5,
+    bpm: 100, beatsPerBar: 4, barsPerLoop: 16, fadeIn: 0.8, fadeOut: 1.5, gain: 1.85,
     wind: { level: 0.017, cutoff: 480 },
     scheduleBar: scheduleBattle,
   },
   boss: {
-    bpm: 126, beatsPerBar: 4, barsPerLoop: 16, fadeIn: 0.7, fadeOut: 1.4,
+    bpm: 126, beatsPerBar: 4, barsPerLoop: 16, fadeIn: 0.7, fadeOut: 1.4, gain: 1.5,
     wind: { level: 0.02, cutoff: 430 },
     scheduleBar: scheduleBoss,
   },
   victory: {
-    bpm: 76, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 0.7, fadeOut: 2.0,
+    bpm: 76, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 0.7, fadeOut: 2.0, gain: 1.12,
     wind: { level: 0.02, cutoff: 640 },
     scheduleBar: scheduleVictory,
   },
   defeat: {
-    bpm: 52, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 1.1, fadeOut: 2.4,
+    bpm: 52, beatsPerBar: 4, barsPerLoop: 8, fadeIn: 1.1, fadeOut: 2.4, gain: 0.95,
     wind: { level: 0.038, cutoff: 430 },
     scheduleBar: scheduleDefeat,
   },
@@ -965,8 +971,11 @@ export class MusicSession {
     this.out = opts.ctx.createGain();
     this.out.gain.value = 0.0001;
     this.out.connect(opts.destination);
+    // The reverb send is automated in lockstep with `out` so crossfades and
+    // level changes apply to the wet signal too (otherwise reverb would linger
+    // at full level while the dry session fades).
     this.rev = opts.ctx.createGain();
-    this.rev.gain.value = 1;
+    this.rev.gain.value = 0.0001;
     this.rev.connect(opts.reverbInput);
     this.bus = makeVoiceBus(opts.ctx, this.out, this.rev, opts.buffers, this.rng);
   }
@@ -977,15 +986,20 @@ export class MusicSession {
     this.started = true;
     const ctx = this.ctx;
     const now = ctx.currentTime;
+    const fadeIn = Math.max(0.05, this.def.fadeIn);
     this.nextBarTime = now + START_DELAY_SECONDS;
     this.barIndex = 0;
 
     try {
       this.out.gain.cancelScheduledValues(now);
       this.out.gain.setValueAtTime(0.0001, now);
-      this.out.gain.linearRampToValueAtTime(1, now + Math.max(0.05, this.def.fadeIn));
+      this.out.gain.linearRampToValueAtTime(this.def.gain, now + fadeIn);
+      this.rev.gain.cancelScheduledValues(now);
+      this.rev.gain.setValueAtTime(0.0001, now);
+      this.rev.gain.linearRampToValueAtTime(1, now + fadeIn);
     } catch {
-      this.out.gain.value = 1;
+      this.out.gain.value = this.def.gain;
+      this.rev.gain.value = 1;
     }
 
     if (this.def.wind) {
@@ -1062,6 +1076,10 @@ export class MusicSession {
       const current = Math.max(0.0001, this.out.gain.value);
       this.out.gain.setValueAtTime(current, now);
       this.out.gain.linearRampToValueAtTime(0.0001, now + fade);
+      this.rev.gain.cancelScheduledValues(now);
+      const revCurrent = Math.max(0.0001, this.rev.gain.value);
+      this.rev.gain.setValueAtTime(revCurrent, now);
+      this.rev.gain.linearRampToValueAtTime(0.0001, now + fade);
       this.wind?.stop(now + Math.max(0, fade - 0.45));
     } catch {
       // Ignore; the timeout below still disconnects the session.
@@ -1128,6 +1146,3 @@ export class MusicSession {
 export function isMusicMode(value: unknown): value is MusicMode {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(MUSIC_DEFS, value);
 }
-
-/** Clamp helper kept local for future scheduling needs (e.g. pitch transforms). */
-export const __musicInternal = { clamp };

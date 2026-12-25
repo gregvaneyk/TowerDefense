@@ -1,7 +1,7 @@
 # Frostfall — Build Progress & Continuity Notes
 
 > Working log for the build. Updated after every stage and committed to GitHub so work can resume from any point.
-> Last updated: 2026-12-25 (Stage 1 complete; Stages 2–5 in progress in parallel)
+> Last updated: 2026-12-25 20:46 (WIP checkpoint — engine + art/HUD/audio/screens files landing; integration underway)
 
 ## Mission
 
@@ -15,11 +15,11 @@ Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the brows
 | --- | --- | --- |
 | 0 | GitHub access verified; repository cloned | ✅ done — dry-run push passed, first real push below |
 | 1 | Foundation: Vite + React + TypeScript scaffold, design contracts, map data | ✅ done |
-| 2 | Simulation engine: towers, enemies, waves, abilities, economy, pathing | 🔄 in progress (engine2) |
-| 3 | Canvas renderer: map art, towers, enemies, projectiles, weather, effects | 🔄 in progress (renderer) |
-| 4 | Interface: title, campaign select, HUD, tower shop/inspector, modals | 🔄 in progress (screens + hud) |
-| 5 | Audio: generated music and SFX with volume controls | 🔄 in progress (audio) |
-| 6 | Integration: game loop, input, save/resume, progression, balance pass | ⬜ pending |
+| 2 | Simulation engine: towers, enemies, waves, abilities, economy, pathing | 🔄 engine.ts written & smoke-tested; engine3 writing tests/balance (task-1) |
+| 3 | Canvas renderer: map art, towers, enemies, projectiles, weather, effects | 🔄 terrain/decor/tower/enemy art written; GameCanvas/index pending (renderer) |
+| 4 | Interface: title, campaign select, HUD, tower shop/inspector, modals | 🔄 HUD TSX/CSS + screens TSX + menu art written; screens CSS pending |
+| 5 | Audio: generated music and SFX with volume controls | 🔄 synth/music/dsp written; index pending (audio) |
+| 6 | Integration: game loop, input, save/resume, progression, balance pass | 🔄 App.tsx/game.css/storage/tests written; typecheck pending |
 | 7 | QA: unit tests, browser E2E, screenshots, performance & accessibility | ⬜ pending |
 | 8 | Documentation, final commit and push | ⬜ pending |
 
@@ -98,3 +98,15 @@ Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the brows
   screens, task-4 hud, task-5 audio. Check `team_task_list` and `list_agents` after a reconnect.
 - Current build state: game content/data/maps/storage exist; App, UI, renderer, engine and audio are being written
   in parallel. Once agents finish, integrate App against the exported props documented in `docs/*_NOTES.md`.
+- **Transport failures observed (important for resume):** subagents may die with `TRANSPORT` after writing files but
+  before finishing. Check the filesystem before assuming nothing was done.
+  - `engine` died with no files → replaced by `engine2`; `engine2` wrote `src/game/engine.ts` then died → `engine3`
+    is verifying/testing (task-1 owner engine3).
+  - `hud` wrote `hud.tsx`/`sigils.tsx` then died → `hud2` finished `hud.css` (task-4 owner hud2).
+  - `screens` produced `menu-art.tsx`/`menu-manual.tsx`/`screens.tsx`; CSS pending. A fallback `screens2` is writing
+    `src/ui/screens-lead.tsx` as a safety net (not used unless the primary stalls).
+- Lead wrote `src/App.tsx` (game loop, hotkeys, saves, results, debug QA API `window.__FROSTFALL__`),
+  `src/styles/game.css`, `src/ui/extras.tsx`, `src/ui/lead-widgets.tsx`, `src/state/storage.test.ts`,
+  `playwright.config.ts`, README draft.
+- App currently fails typecheck only because `src/audio/index.ts`, `src/render/index.ts`/`GameCanvas.tsx`,
+  `src/ui/screens.css` and a few screen modules are still being written. Next: compile, run dev, screenshot, fix.

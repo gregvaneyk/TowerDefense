@@ -1,0 +1,634 @@
+/* Game shell, layout and lead-owned micro-components. */
+
+.ff-app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+.ff-app.motion-reduced *,
+.ff-app.motion-reduced *::before,
+.ff-app.motion-reduced *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+.ff-game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 640px at 8% -12%, rgba(42, 93, 140, 0.34), transparent 68%),
+    radial-gradient(1100px 720px at 100% 112%, rgba(26, 58, 92, 0.38), transparent 70%),
+    radial-gradient(620px 420px at 52% 48%, rgba(20, 47, 76, 0.25), transparent 75%),
+    linear-gradient(180deg, #060b15 0%, #070d19 45%, #050912 100%);
+}
+
+.ff-game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(190, 227, 255, 0.45), transparent 100%),
+    radial-gradient(1.4px 1.4px at 78% 14%, rgba(255, 227, 173, 0.4), transparent 100%),
+    radial-gradient(1px 1px at 38% 76%, rgba(190, 227, 255, 0.3), transparent 100%),
+    radial-gradient(1.3px 1.3px at 91% 68%, rgba(190, 227, 255, 0.34), transparent 100%),
+    radial-gradient(1px 1px at 62% 32%, rgba(255, 255, 255, 0.26), transparent 100%);
+  background-size: 520px 420px, 680px 520px, 460px 380px, 580px 460px, 420px 360px;
+}
+
+.ff-game > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ff-game__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 12px clamp(14px, 1.8vw, 28px) 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(334px, 26vw, 382px);
+  gap: clamp(12px, 1.2vw, 20px);
+  align-items: center;
+  min-height: 0;
+}
+
+.ff-game__stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-self: center;
+}
+
+.ff-game__board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(150, 198, 240, 0.22);
+  background: #050a12;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 0 60px rgba(53, 125, 173, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  isolation: isolate;
+}
+
+.ff-game__board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(174, 220, 255, 0.12),
+    inset 0 0 46px rgba(3, 8, 16, 0.55);
+}
+
+.ff-game__overlays {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.ff-game__overlays > * {
+  pointer-events: none;
+}
+
+.ff-overlay-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.ff-overlay-coach {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 12;
+  pointer-events: auto;
+}
+
+.ff-overlay-toasts {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.ff-overlay-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ff-game__deck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 9px 14px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(18, 32, 53, 0.92), rgba(9, 17, 31, 0.94)),
+    radial-gradient(500px 100px at 50% 0%, rgba(90, 154, 204, 0.14), transparent 80%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+}
+
+.ff-game__deck-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ff-game__deck-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.ff-game__sidebar {
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 90px);
+}
+
+.ff-game__sidebar > * {
+  min-height: 0;
+}
+
+/* ---- Speed selector ---- */
+.ff-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px 5px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(150, 198, 240, 0.15);
+  background: rgba(5, 11, 20, 0.58);
+  color: var(--text-3);
+}
+
+.ff-speed__icon {
+  display: inline-flex;
+  color: var(--frost-300);
+  opacity: 0.75;
+}
+
+.ff-speed__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.ff-speed__track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(2, 6, 12, 0.55);
+}
+
+.ff-speed__btn {
+  min-width: 34px;
+  height: 27px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  transition:
+    background var(--speed-fast),
+    color var(--speed-fast),
+    box-shadow var(--speed-fast);
+}
+
+.ff-speed__btn:hover:not(:disabled) {
+  color: var(--text-1);
+  background: rgba(114, 213, 251, 0.1);
+}
+
+.ff-speed__btn.is-active {
+  color: #08121f;
+  background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+  box-shadow: 0 2px 10px rgba(244, 201, 120, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ff-speed__btn:disabled {
+  opacity: 0.45;
+}
+
+/* ---- Deck status hint ---- */
+.ff-deck-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+.ff-deck-hint__dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--frost-400);
+  box-shadow: 0 0 10px rgba(114, 213, 251, 0.7);
+}
+
+.ff-deck-hint.is-danger .ff-deck-hint__dot {
+  background: var(--danger-400);
+  box-shadow: 0 0 10px rgba(255, 122, 122, 0.7);
+}
+
+/* ---- First-watch coach card ---- */
+.ff-coach {
+  position: relative;
+  display: flex;
+  gap: 11px;
+  width: min(318px, 38vw);
+  padding: 12px 13px 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(244, 201, 120, 0.32);
+  background:
+    linear-gradient(160deg, rgba(19, 32, 48, 0.95), rgba(7, 14, 25, 0.96)),
+    radial-gradient(280px 100px at 0% 0%, rgba(244, 201, 120, 0.14), transparent 75%);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+  animation: ff-fade-in 420ms var(--ease-out) both;
+}
+
+.ff-coach::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, var(--gold-400), transparent);
+}
+
+.ff-coach__crest {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--gold-300);
+  border: 1px solid rgba(244, 201, 120, 0.3);
+  background: radial-gradient(circle at 50% 30%, rgba(244, 201, 120, 0.22), rgba(10, 17, 29, 0.6));
+}
+
+.ff-coach__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.ff-coach__eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.ff-coach__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  letter-spacing: 0.08em;
+}
+
+.ff-coach__text {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-1);
+  padding-right: 8px;
+}
+
+.ff-coach__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+}
+
+.ff-coach__dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ff-coach__dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(150, 180, 210, 0.25);
+  transition: all 220ms var(--ease-out);
+}
+
+.ff-coach__dots span.is-done {
+  background: rgba(244, 201, 120, 0.45);
+}
+
+.ff-coach__dots span.is-current {
+  width: 16px;
+  background: var(--gold-400);
+}
+
+.ff-coach__dismiss {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-300);
+  border-radius: 5px;
+  padding: 3px 4px;
+  transition: color 150ms;
+}
+
+.ff-coach__dismiss:hover {
+  color: var(--gold-200);
+}
+
+.ff-coach__x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-3);
+  transition: color 150ms, background 150ms;
+}
+
+.ff-coach__x:hover {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ---- Loading / recovery states ---- */
+.ff-boot {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--text-2);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ff-boot__sigil {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(164, 212, 255, 0.3);
+  border-top-color: var(--frost-300);
+  animation: ff-spin 1.1s linear infinite;
+}
+
+/* ---- Reset progress confirmation (lead-owned) ---- */
+.ff-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 5, 11, 0.78);
+  backdrop-filter: blur(9px);
+  animation: ff-fade-in 220ms var(--ease-out) both;
+}
+
+.ff-confirm {
+  position: relative;
+  width: min(470px, 100%);
+  padding: 30px 30px 26px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 122, 122, 0.28);
+  background:
+    radial-gradient(380px 180px at 50% -10%, rgba(185, 58, 66, 0.2), transparent 70%),
+    linear-gradient(165deg, #122033 0%, #0a1321 55%, #070d18 100%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  text-align: center;
+  animation: ff-rise-in 300ms var(--ease-out) both;
+}
+
+.ff-confirm__x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--text-3);
+  transition: color 150ms, background 150ms;
+}
+
+.ff-confirm__x:hover {
+  color: var(--text-1);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ff-confirm__sigil {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--danger-300);
+  border: 1px solid rgba(255, 122, 122, 0.32);
+  background: radial-gradient(circle at 50% 30%, rgba(255, 122, 122, 0.22), rgba(10, 15, 25, 0.7));
+  box-shadow: 0 0 30px rgba(255, 122, 122, 0.14);
+}
+
+.ff-confirm__eyebrow {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--danger-300);
+}
+
+.ff-confirm__title {
+  margin-top: 7px;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3vw, 31px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-1);
+}
+
+.ff-confirm__text {
+  max-width: 370px;
+  margin: 12px auto 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--text-2);
+}
+
+.ff-confirm__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.ff-confirm__btn {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  transition: transform 150ms var(--ease-out), background 150ms, border-color 150ms, box-shadow 150ms;
+}
+
+.ff-confirm__btn:hover {
+  transform: translateY(-1px);
+}
+
+.ff-confirm__btn--ghost {
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ff-confirm__btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ff-confirm__btn--danger {
+  color: #fff4f2;
+  border: 1px solid rgba(255, 152, 152, 0.45);
+  background: linear-gradient(180deg, #c94b51, #9c303a);
+  box-shadow: 0 8px 22px rgba(185, 58, 66, 0.32);
+}
+
+.ff-confirm__btn--danger:hover {
+  background: linear-gradient(180deg, #db5a5f, #ae3742);
+}
+
+/* ---- Responsive layout ---- */
+@media (max-width: 1180px) {
+  .ff-game__main {
+    grid-template-columns: minmax(0, 1fr) 322px;
+    gap: 12px;
+    padding: 10px 14px 16px;
+  }
+
+  .ff-game__deck {
+    min-height: 64px;
+    padding: 8px 10px;
+  }
+}
+
+@media (max-width: 980px) {
+  .ff-game__main {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    padding-bottom: 28px;
+  }
+
+  .ff-game__sidebar {
+    max-height: none;
+    align-self: stretch;
+  }
+
+  .ff-game__sidebar > * {
+    max-height: none !important;
+  }
+
+  .ff-game__deck {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .ff-game__main {
+    padding: 8px 8px 24px;
+  }
+
+  .ff-game__board {
+    border-radius: 12px;
+  }
+
+  .ff-coach {
+    width: min(270px, 78vw);
+    padding: 9px 10px;
+  }
+
+  .ff-coach__text {
+    font-size: 11.5px;
+  }
+
+  .ff-speed__label {
+    display: none;
+  }
+
+  .ff-game__deck {
+    padding: 8px;
+  }
+}

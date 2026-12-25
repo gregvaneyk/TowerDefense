@@ -1,7 +1,7 @@
 # Frostfall — Build Progress & Continuity Notes
 
 > Working log for the build. Updated after every stage and committed to GitHub so work can resume from any point.
-> Last updated: 2026-12-25 (Stage 0/1)
+> Last updated: 2026-12-25 (Stage 1 complete; Stages 2–5 in progress in parallel)
 
 ## Mission
 
@@ -14,11 +14,11 @@ Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the brows
 | Stage | Description | State |
 | --- | --- | --- |
 | 0 | GitHub access verified; repository cloned | ✅ done — dry-run push passed, first real push below |
-| 1 | Foundation: Vite + React + TypeScript scaffold, design contracts, map data | 🔄 in progress |
-| 2 | Simulation engine: towers, enemies, waves, abilities, economy, pathing | ⬜ pending |
-| 3 | Canvas renderer: map art, towers, enemies, projectiles, weather, effects | ⬜ pending |
-| 4 | Interface: title, campaign select, HUD, tower shop/inspector, modals | ⬜ pending |
-| 5 | Audio: generated music and SFX with volume controls | ⬜ pending |
+| 1 | Foundation: Vite + React + TypeScript scaffold, design contracts, map data | ✅ done |
+| 2 | Simulation engine: towers, enemies, waves, abilities, economy, pathing | 🔄 in progress (engine2) |
+| 3 | Canvas renderer: map art, towers, enemies, projectiles, weather, effects | 🔄 in progress (renderer) |
+| 4 | Interface: title, campaign select, HUD, tower shop/inspector, modals | 🔄 in progress (screens + hud) |
+| 5 | Audio: generated music and SFX with volume controls | 🔄 in progress (audio) |
 | 6 | Integration: game loop, input, save/resume, progression, balance pass | ⬜ pending |
 | 7 | QA: unit tests, browser E2E, screenshots, performance & accessibility | ⬜ pending |
 | 8 | Documentation, final commit and push | ⬜ pending |
@@ -65,12 +65,28 @@ Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the brows
 - Installed React 19, Vite, TypeScript, lucide-react, self-hosted Cinzel/Manrope fonts, Vitest, tsx, Playwright Core.
 - Created Vite/TS project files and `.gitignore`.
 
-### Stage 1 — Foundation (next)
+### Stage 1 — Foundation ✅
 
-- Write shared type contracts (`src/game/types.ts`), map definitions (`src/game/maps.ts`), and full content data
-  (`src/game/data.ts`).
-- Write design/product docs and team task contracts.
-- Build the UI design system (tokens, textures, fonts, base CSS).
+- Wrote `src/game/types.ts` (all shared contracts), `src/game/maps.ts` (3 handcrafted 32×18 maps, rounded path
+  sampling, terrain generation, previews), `src/game/data.ts` (6 tower families × 3 tiers × 2 masteries, 10 enemy
+  types incl. 4 bosses, 20 handcrafted waves + endless scaling, 3 abilities, 3 difficulties, 3 maps).
+- Validated map ASCII grids and path lengths (2994 / 3058 / 3346 px).
+- Wrote `docs/ARCHITECTURE.md` with engine/renderer/UI/audio contracts and design direction.
+- Wrote `src/styles/base.css` (design tokens, reset, base animations) and `src/state/storage.ts` (progress,
+  settings, saved run, unlocks, run recording).
+- Installed dependencies; registered 5 parallel shared tasks for engine, renderer, screens, HUD, audio.
+- Note: first `engine` subagent failed with a transport error before writing files; replaced by `engine2`
+  and reassigned task-1.
+
+### Stage 2–5 — In progress (parallel agents)
+
+- **Engine (task-1, owner engine2):** `src/game/engine.ts`, tests, balance script.
+- **Renderer (task-2, owner renderer):** `src/render/**`, canvas art/effects.
+- **Screens (task-3, owner screens):** `src/ui/screens.tsx` + CSS — title/campaign/manual/settings/pause/results.
+- **HUD (task-4, owner hud):** `src/ui/hud.tsx`, `sigils.tsx` + CSS — in-game interface.
+- **Audio (task-5, owner audio):** `src/audio/**` — procedural music and SFX.
+- **Lead (next):** `src/App.tsx`, `src/styles/game.css`, game loop, hotkeys, save/resume, integration, tests,
+  README, screenshots, final commits.
 
 ## Continuity notes / gotchas
 
@@ -78,3 +94,7 @@ Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the brows
 - Git Credential Manager can pause ~30–120s on first push while authenticating; allow a generous timeout.
 - The repository started with a minimal `README.md`; it will be replaced with proper documentation at Stage 8.
 - Do not commit `node_modules`, `dist`, test artifacts, or `screenshots/` (ignored).
+- Agent tasks live on the shared team task board (`team_task_list`): task-1 engine, task-2 renderer, task-3
+  screens, task-4 hud, task-5 audio. Check `team_task_list` and `list_agents` after a reconnect.
+- Current build state: game content/data/maps/storage exist; App, UI, renderer, engine and audio are being written
+  in parallel. Once agents finish, integrate App against the exported props documented in `docs/*_NOTES.md`.

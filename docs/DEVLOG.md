@@ -11,3 +11,10 @@ Short, factual notes on each stage. Newest entries at the bottom.
 ## Upcoming
 
 - Stage 1: contracts, maps, content data, design system.
+
+## 2026-12-25 — Stage 1: Foundation complete
+
+- Added shared types, 3 maps, full content data, architecture contracts, base design tokens, and storage helpers.
+- Verified all map grids and path lengths via tsx.
+- Kicked off five parallel workstreams (engine, renderer, screens, HUD, audio) on shared tasks.
+- First engine subagent failed with a transport error before producing files; spawned `engine2` and reassigned task-1.

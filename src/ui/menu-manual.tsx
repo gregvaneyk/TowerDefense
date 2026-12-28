@@ -728,12 +728,12 @@ function ProgressionChapter() {
       <ChapterHead
         chapter="Chapter VI · Progression"
         title="Progression"
-        lede="Three passes, three trials, twenty waves apiece — and an endless road beyond. Every clear opens the next gate."
+        lede="A chain of passes through the long night — twenty waves apiece, three trials each, and an endless road beyond. Every clear opens the next gate."
       />
 
       <section className="ff-manual-section">
         <h4 className="ff-manual-section-title">
-          <MapPin size={15} aria-hidden="true" /> The three passes
+          <MapPin size={15} aria-hidden="true" /> The passes
         </h4>
         <ol className="ff-manual-maplist">
           {MAP_ORDER.map((id) => {

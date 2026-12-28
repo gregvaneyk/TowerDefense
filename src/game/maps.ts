@@ -6,7 +6,7 @@ export const MAP_CELL = 48;
 export const MAP_WIDTH = MAP_COLS * MAP_CELL;
 export const MAP_HEIGHT = MAP_ROWS * MAP_CELL;
 
-export const MAP_ORDER: MapId[] = ['frostgate', 'sundered', 'hollowcrown'];
+export const MAP_ORDER: MapId[] = ['frostgate', 'sundered', 'hollowcrown', 'drownedabbey'];
 
 type TerrainChar = '.' | '=' | 'F' | 'R' | '# ' | '~';
 
@@ -385,7 +385,65 @@ const seeds: MapSeed[] = [
     accent: '#f0abfc',
     unlockAfter: 'sundered',
   },
-];
+  {
+    id: 'drownedabbey',
+    numeral: 'IV',
+    name: 'The Drowned Abbey',
+    subtitle: 'Where the bells still answer',
+    description:
+      'An abbey swallowed by the tide, its bells still ringing for the dead. Stone causeways cross black water in a long cloister maze — and something beneath the nave is listening.',
+    biome: 'drowned',
+    pathCells: [
+      [-1, 4],
+      [5, 4],
+      [5, 10],
+      [10, 10],
+      [10, 5],
+      [15, 5],
+      [15, 14],
+      [21, 14],
+      [21, 7],
+      [26, 7],
+      [26, 12],
+      [32, 12],
+    ],
+    obstacles: [
+      { x: 0, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 7, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 12, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 19, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 25, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 7, y: 4, w: 2, h: 2, ch: 'R' },
+      { x: 26, y: 3, w: 3, h: 2, ch: 'R' },
+      { x: 15, y: 1, w: 2, h: 2, ch: 'R' },
+      { x: 22, y: 12, w: 2, h: 2, ch: 'R' },
+      { x: 29, y: 15, w: 3, h: 2, ch: 'R' },
+      { x: 16, y: 11, w: 2, h: 2, ch: 'R' },
+      { x: 0, y: 6, w: 4, h: 4, ch: '~' },
+      { x: 4, y: 7, w: 1, h: 2, ch: '~' },
+      { x: 0, y: 10, w: 4, h: 2, ch: '~' },
+      { x: 6, y: 7, w: 2, h: 2, ch: '~' },
+      { x: 11, y: 8, w: 4, h: 5, ch: '~' },
+      { x: 16, y: 8, w: 2, h: 5, ch: '~' },
+      { x: 18, y: 2, w: 3, h: 3, ch: '~' },
+      { x: 20, y: 8, w: 1, h: 4, ch: '~' },
+      { x: 22, y: 6, w: 4, h: 1, ch: '~' },
+      { x: 22, y: 8, w: 4, h: 4, ch: '~' },
+      { x: 27, y: 8, w: 2, h: 3, ch: '~' },
+      { x: 0, y: 15, w: 14, h: 3, ch: '~' },
+      { x: 0, y: 14, w: 4, h: 1, ch: '~' },
+      { x: 10, y: 12, w: 3, h: 2, ch: '~' },
+      { x: 5, y: 12, w: 4, h: 2, ch: 'F' },
+      { x: 23, y: 16, w: 5, h: 2, ch: 'F' },
+    ],
+    hpMult: 1.26,
+    speedMult: 1.02,
+    gold: 360,
+    lives: 20,
+    difficultyLabel: 'Harrowing',
+    accent: '#7fe3cf',
+    unlockAfter: 'hollowcrown',
+  },];
 
 export const MAPS: Record<MapId, MapDef> = Object.fromEntries(
   seeds.map((seed) => [seed.id, makeMap(seed)]),

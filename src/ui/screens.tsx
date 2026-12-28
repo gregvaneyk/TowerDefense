@@ -53,7 +53,7 @@ import {
 } from 'lucide-react';
 import './screens.css';
 import { DIFFICULTIES, DIFFICULTY_ORDER, MAP_ORDER, MAPS } from '../game/data';
-import type { DifficultyId, GameStats, MapId } from '../game/types';
+import type { Biome, DifficultyId, GameStats, MapId } from '../game/types';
 import type { Progress, SavedRun, Settings } from '../state/storage';
 import { bestScoreFor, isMapUnlocked } from '../state/storage';
 import { CitadelScene, FrostSigil, GradeSeal, MapMiniature } from './menu-art';
@@ -105,10 +105,18 @@ function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ');
 }
 
-const BIOME_LABEL: Record<'glacier' | 'twilight' | 'eclipse', string> = {
+const BIOME_LABEL: Record<Biome, string> = {
   glacier: 'Glacier',
   twilight: 'Twilight',
   eclipse: 'Eclipse',
+  drowned: 'Drowned',
+};
+
+const BIOME_ROAD: Record<Biome, string> = {
+  glacier: 'Glacier road',
+  twilight: 'Twilight crossing',
+  eclipse: 'Eclipse road',
+  drowned: 'Drowned causeway',
 };
 
 /* -------------------------------------------------------------------------- */
@@ -489,7 +497,7 @@ export function TitleScreen({
                 <span className="ff-title-chronicle-item">
                   <ShieldCheck size={14} aria-hidden="true" /> Passes held{' '}
                   <strong>
-                    {held} <span className="ff-title-chronicle-of">/ 3</span>
+                    {held} <span className="ff-title-chronicle-of">/ {MAP_ORDER.length}</span>
                   </strong>
                 </span>
                 {best > 0 ? (
@@ -549,6 +557,8 @@ function isMapClearedAny(progress: Progress, mapId: MapId): boolean {
   return DIFFICULTY_ORDER.some((d) => Boolean(rec.cleared?.[d]));
 }
 
+const PASS_PAGE_SIZE = 3;
+
 function pickInitialMap(progress: Progress): MapId {
   for (const id of MAP_ORDER) {
     if (isMapUnlocked(progress, id) && !isMapClearedAny(progress, id)) return id;
@@ -578,6 +588,21 @@ export function CampaignScreen({
   const mapId = mapIdProp ?? innerMapId;
   const difficulty = difficultyProp ?? innerDifficulty;
   const diffRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const pageCount = Math.max(1, Math.ceil(MAP_ORDER.length / PASS_PAGE_SIZE));
+  const pageIndex = Math.min(
+    pageCount - 1,
+    Math.max(0, Math.floor(Math.max(0, MAP_ORDER.indexOf(mapId)) / PASS_PAGE_SIZE)),
+  );
+  const pageStart = pageIndex * PASS_PAGE_SIZE;
+  const pageMaps = MAP_ORDER.slice(pageStart, pageStart + PASS_PAGE_SIZE);
+
+  const goToPage = (nextPage: number) => {
+    const target = MAP_ORDER[Math.min(pageCount - 1, Math.max(0, nextPage)) * PASS_PAGE_SIZE];
+    if (!target) return;
+    if (mapIdProp === undefined) setInnerMapId(target);
+    onMapChange?.(target);
+  };
 
   const selectMap = (next: MapId) => {
     // A sealed pass stays inert — clicking it must never clear the current valid selection.
@@ -667,9 +692,38 @@ export function CampaignScreen({
         </header>
 
         <main className="ff-campaign-main">
+          {pageCount > 1 ? (
+            <div className="ff-campaign-pages" role="group" aria-label="Pass archive">
+              {Array.from({ length: pageCount }, (_, p) => {
+                const slice = MAP_ORDER.slice(p * PASS_PAGE_SIZE, p * PASS_PAGE_SIZE + PASS_PAGE_SIZE);
+                const first = MAPS[slice[0]];
+                const last = MAPS[slice[slice.length - 1]];
+                const open = slice.filter((id) => isMapUnlocked(progress, id)).length;
+                const range = first.numeral === last.numeral ? `Pass ${first.numeral}` : `Passes ${first.numeral}–${last.numeral}`;
+                const archiveName = p === 0 ? 'The First Watch' : 'The Deeper Dark';
+                return (
+                  <button
+                    key={p}
+                    type="button"
+                    className={cx('ff-campaign-page', pageIndex === p && 'is-active')}
+                    aria-pressed={pageIndex === p}
+                    aria-label={`${archiveName}: ${range}. ${open} of ${slice.length} unsealed.`}
+                    onClick={() => goToPage(p)}
+                  >
+                    <span className="ff-campaign-page-kicker">{archiveName}</span>
+                    <span className="ff-campaign-page-label">{range}</span>
+                    <span className="ff-campaign-page-open">
+                      {open === slice.length ? 'All unsealed' : open === 0 ? 'Sealed' : `${open} of ${slice.length} open`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
           <div className="ff-campaign-cards" role="group" aria-label="Choose a pass">
-            {MAP_ORDER.map((id, index) => {
+            {pageMaps.map((id) => {
               const card = MAPS[id];
+              const globalIndex = MAP_ORDER.indexOf(id);
               const cardUnlocked = isMapUnlocked(progress, id);
               const cardPrev = card.unlockAfter ? MAPS[card.unlockAfter] : null;
               const selected = id === mapId;
@@ -731,8 +785,8 @@ export function CampaignScreen({
                       </span>
                       <span className="ff-campaign-card-level">
                         <span className="ff-campaign-pips" aria-hidden="true">
-                          {[0, 1, 2].map((pip) => (
-                            <i key={pip} data-on={pip <= index ? 'true' : 'false'} />
+                          {MAP_ORDER.map((_, pip) => (
+                            <i key={pip} data-on={pip <= globalIndex ? 'true' : 'false'} />
                           ))}
                         </span>
                         {card.difficultyLabel}
@@ -774,7 +828,7 @@ export function CampaignScreen({
               <div className="ff-campaign-brief-head">
                 <p className="ff-campaign-label">Selected pass</p>
                 <span className="ff-campaign-brief-tier">
-                  {map.biome === 'glacier' ? 'Glacier road' : map.biome === 'twilight' ? 'Twilight crossing' : 'Eclipse road'}
+                  {BIOME_ROAD[map.biome]}
                 </span>
               </div>
               <h2 className="ff-campaign-brief-name">
@@ -920,7 +974,7 @@ export function CampaignScreen({
           <p className="ff-campaign-source">
             <FrostSigil size={14} />
             <span>
-              {heldCount} of 3 passes held <span className="ff-campaign-dot">·</span> Every road ends at the gate.
+              {heldCount} of {MAP_ORDER.length} passes held <span className="ff-campaign-dot">·</span> Every road ends at the gate.
             </span>
           </p>
           <p className="ff-campaign-footer-hint">

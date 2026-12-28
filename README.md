@@ -4,7 +4,7 @@
 of *Warcraft III: The Frozen Throne* — rebuilt with a cinematic frost-and-ember look, deep buildcraft, boss mechanics,
 and quality-of-life that a 2003 custom map could only dream of.
 
-> *The Hollow King has broken the northern seal. Three passes stand between his court and the last hearth-fire.
+> *The Hollow King has broken the northern seal. The passes between his court and the last hearth-fire must be held.
 > Raise your towers. Call the storm. Hold the long night.*
 
 This is an original game: no Warcraft art, audio, names, or trademarks are used. It is not affiliated with or endorsed
@@ -38,7 +38,7 @@ npm run preview
 
 ![Frostfall title screen — the moonlit northern citadel, aurora and falling snow](docs/screenshots/01-title.png)
 
-![Campaign pass selection — three handcrafted maps, sealed passes and difficulties](docs/screenshots/02-campaign.png)
+![Campaign pass selection — handcrafted passes, sealed gates and difficulty trials](docs/screenshots/02-campaign.png)
 
 ![In-game view — four Rangers on Frostgate Pass, tower forge, wave intel, hero abilities and the Long Night rail](docs/screenshots/03-game-prep.png)
 
@@ -54,8 +54,8 @@ More screenshots — mastery choice, Field Manual, settings, endless results, un
 
 ## The game
 
-- **3 handcrafted maps** — Frostgate Pass, The Sundered Reach, and The Hollow Crown — each with its own landscape,
-  winding route, difficulty modifiers, and 20-wave campaign.
+- **4 handcrafted maps** — Frostgate Pass, The Sundered Reach, The Hollow Crown, and The Drowned Abbey — each with its own
+  landscape, winding route, difficulty modifiers, and 20-wave campaign.
 - **6 tower families, 3 tiers each, and 2 mastery specialisations** at tier IV — 30 tower configurations:
   - **Ranger's Roost** → *Moonstalker* (boss-killing crits) or *Windrunner* (three-target volleys)
   - **Ember Mortar** → *Dragonfire* (huge burning blasts) or *Siegebreaker* (boss damage + stuns)
@@ -138,6 +138,7 @@ patterns return with endlessly scaling health — and no final dawn.
 | I · Frostgate Pass | Available from the start | A long, generous S-curve through pine and frozen stone. Introductory. |
 | II · The Sundered Reach | Clear Frostgate Pass on any difficulty | A frozen river splits the field into three crossings. Tactical. |
 | III · The Hollow Crown | Clear The Sundered Reach on any difficulty | A short, dark road with few safe places to stand. Relentless. |
+| IV · The Drowned Abbey | Clear The Hollow Crown on any difficulty | A flooded cloister with a long winding route and eleven water crossings. Harrowing. |
 
 | Difficulty | Enemy health | Speed | Gold | Lives | Score |
 | --- | --- | --- | --- | --- | --- |
@@ -188,7 +189,7 @@ src/
   game/        Pure, deterministic simulation, data, maps and shared types (no DOM)
     types.ts   Shared contracts
     data.ts    Towers, enemies, waves, abilities, difficulties, helpers
-    maps.ts    3 handcrafted 32×18 maps, terrain, rounded path sampling
+    maps.ts    handcrafted 32×18 maps, terrain, rounded path sampling (4 at this stage)
     engine.ts  stepGame, commands, events, auras, statuses, bosses, progression
   render/      Canvas 2D world renderer: map art, towers, enemies, weather, effects
   ui/          React interface: title/campaign/modals, HUD, sigils, first-watch coach and chronicle
@@ -213,6 +214,7 @@ log and continuity notes. Deeper notes:
 - [HUD_NOTES.md](docs/HUD_NOTES.md) — in-game components, props, overlay layout, interaction notes.
 - [SCREENS_NOTES.md](docs/SCREENS_NOTES.md) — title/campaign/modals contract and 99-check UI audit.
 - [AUDIO_NOTES.md](docs/AUDIO_NOTES.md) — original procedural scores, event-to-SFX mapping, measured levels.
+- [EXPANSION_NOTES.md](docs/EXPANSION_NOTES.md) — the one-map-at-a-time expansion (Drowned Abbey, Cinderforge, Riven Sky).
 - [QA_REPORT.md](docs/QA_REPORT.md) — test evidence, screenshots, bug fixes, limitations and reproduction steps.
 
 ---

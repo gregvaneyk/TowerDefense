@@ -420,6 +420,9 @@ describe('createGame', () => {
       'hollowcrown:wanderer': [347, 23],
       'hollowcrown:warden': [310, 18],
       'hollowcrown:nightmare': [301, 14],
+      'drownedabbey:wanderer': [403, 25],
+      'drownedabbey:warden': [360, 20],
+      'drownedabbey:nightmare': [349, 15],
     };
     for (const mapId of MAP_ORDER) {
       for (const difficulty of DIFFICULTY_ORDER) {

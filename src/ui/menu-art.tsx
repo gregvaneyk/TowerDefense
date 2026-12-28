@@ -964,7 +964,18 @@ const MINI_PALETTES: Record<Biome, MiniPalette> = {
     pathA: '#e0b9e4',
     pathB: '#84598e',
   },
-};
+  drowned: {
+    bgA: '#1e4b4c',
+    bgB: '#102d32',
+    bgC: '#05171c',
+    water: '#7fe3cf',
+    forest: '#1d4e4a',
+    forestLit: '#3b8376',
+    rock: '#50716c',
+    rockLit: '#86a69b',
+    pathA: '#d8d4b6',
+    pathB: '#788272',
+  },};
 
 export interface MapMiniatureProps {
   map: MapDef;

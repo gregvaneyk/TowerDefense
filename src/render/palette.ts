@@ -3,7 +3,9 @@
  *
  * Every biome shares the same "moonlit frozen north" family but shifts its
  * temperature: Frostgate is glacial teal, Sundered Reach is twilight violet,
- * and the Hollow Crown is an eclipsed plum-black. All art is original and
+ * the Hollow Crown is an eclipsed plum-black, the Drowned Abbey is moonlit
+ * sea-green, Cinderforge burns in ash and ember, and the Riven Sky opens in
+ * astral indigo. All art is original and
  * generated procedurally from these palettes.
  */
 import type { Biome } from '../game/types';
@@ -194,7 +196,50 @@ export const BIOMES: Record<Biome, BiomePalette> = {
     wallMid: '#816a96',
     wallDark: '#3a2d4a',
   },
-};
+  drowned: {
+    snowHi: '#f3f5e8',
+    snowLight: '#c7d5c4',
+    snowMid: '#8aa298',
+    snowShadow: '#3f5c5d',
+    groundTop: '#1c3b3d',
+    groundMid: '#102a2e',
+    groundBottom: '#061519',
+    earth: '#152c2b',
+    pineDark: '#071f20',
+    pineMid: '#0f302f',
+    pineLight: '#1e4c45',
+    pineTip: '#a9ccb5',
+    pineSnow: '#f2efd9',
+    rockHi: '#d2d7c4',
+    rockLight: '#99a897',
+    rockMid: '#5e7068',
+    rockDark: '#2d403e',
+    rockDeep: '#132222',
+    iceHi: '#f0fce9',
+    iceLight: '#95d8c5',
+    iceMid: '#3b918d',
+    iceDark: '#164d56',
+    iceDeep: '#082b36',
+    roadEdge: '#dbd7b9',
+    roadLight: '#a7a289',
+    roadMid: '#6d7064',
+    roadDark: '#444c48',
+    roadDeep: '#212c2c',
+    roadStoneA: '#8e927f',
+    roadStoneB: '#787e6e',
+    roadStoneC: '#646b5e',
+    roadStoneD: '#9ea28e',
+    aurora: ['#5fe6b8', '#78d8ff', '#f4d795'],
+    auroraAlpha: 0.29,
+    fog: '#a7d4c6',
+    warm: '#ffc46f',
+    spirit: '#84f0d0',
+    accent: '#7fe3cf',
+    vignette: '#031012',
+    wallHi: '#cdd2be',
+    wallMid: '#7b8a80',
+    wallDark: '#334846',
+  },};
 
 /* ------------------------------------------------------------------ */
 /* Colour utilities                                                    */

@@ -214,8 +214,15 @@ function simulate(mapId: MapDef['id'], difficulty: DifficultyId): RunResult {
 function main(): void {
   const onlyFast = process.argv.includes('--fast');
   const diffs = onlyFast ? DIFFICULTY_ORDER : DIFFICULTY_ORDER;
+  const mapArg = process.argv.find((arg) => arg.startsWith('--map='))?.split('=')[1];
+  const maps = mapArg ? MAP_ORDER.filter((id) => id === mapArg) : MAP_ORDER;
+  if (mapArg && maps.length === 0) {
+    console.error("Unknown map: " + mapArg + ". Valid: " + MAP_ORDER.join(", "));
+    process.exitCode = 1;
+    return;
+  }
   const results: RunResult[] = [];
-  for (const mapId of MAP_ORDER) {
+  for (const mapId of maps) {
     for (const diff of diffs) {
       const res = simulate(mapId, diff);
       results.push(res);
@@ -227,7 +234,7 @@ function main(): void {
     }
   }
   console.log('\nSummary:');
-  for (const mapId of MAP_ORDER) {
+  for (const mapId of maps) {
     const row = results.filter((r) => r.mapId === mapId);
     console.log(`  ${MAPS[mapId].name}: ${row.filter((r) => r.outcome === 'victory').length}/${row.length} victories`);
   }

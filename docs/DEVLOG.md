@@ -44,3 +44,15 @@ Short, factual notes on each stage. Newest entries at the bottom.
 - Final README (gallery, controls, guides, architecture, credits), PROGRESS handoff, DEVLOG, QA report, notes.
 - Removed fallback/temp/preview/scratch artifacts; committed screenshots; final commit and push to `main`.
 - Known follow-ups: human sighted review of screenshots, optional Nightmare tuning, optional CI/Pages workflow.
+## 2026-12-28 — Expansion: Map IV — The Drowned Abbey
+
+- User requested 3 more maps, added one at a time with progress saved after each.
+- Added `drownedabbey` (MapId + new `drowned` Biome), 65-cell flooded cloister route with eleven bridge groups,
+  new `drowned` render palette + mini palette, labels, start values and tests.
+- Campaign converted to a paginated pass archive (3 cards per page, "The First Watch" / "The Deeper Dark") so 4–6
+  passes fit the existing layout; title/campaign pass counts now dynamic; pips show all passes.
+- Manual copy made count-neutral. `scripts/balance.ts` gained `--map=<id>`.
+- Balance: Wanderer WIN 25/25; Warden WIN 14/20; Nightmare LOSS at Wave 20 (19 cleared, boss at 5%).
+- Verified: typecheck clean, 72/72 unit, 6/6 E2E, campaign archive at 1440×900/1280×720/1024×768, fresh-profile
+  sealed Pass IV, cleared-I–III profile auto-lands on page 2, live Drowned Abbey run begun, zero console/page errors.
+- Committed and pushed (see git log `map 4`). Next: Map V — Cinderforge.

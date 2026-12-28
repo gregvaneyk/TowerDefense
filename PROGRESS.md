@@ -1,7 +1,7 @@
 # Frostfall — Build Progress & Continuity Notes
 
 > Working log and hand-off for the build. Every stage was committed and pushed to GitHub so work can resume from any
-> point. Last updated: 2026-12-25 (final stage 8).
+> point. Last updated: 2026-12-28 (expansion: Map IV complete; Maps V–VI next).
 
 ## Mission
 
@@ -23,6 +23,21 @@ Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the brows
 | 7 | QA: unit tests, browser E2E, screenshots, layout/accessibility, balance | ✅ done — 72 unit + 6 E2E, 11 screenshots |
 | 8 | Documentation, screenshots, final commit and push | ✅ done — see git log |
 
+## Expansion — Three More Passes (in progress)
+
+The original 3-map build is complete (stages 0–8 below). On 2026-12-28 the user asked for **3 more maps, added one at a
+time with progress saved after each**. Work is tracked in detail in `docs/EXPANSION_NOTES.md`.
+
+| Map | Numeral | Biome | State |
+| --- | --- | --- | --- |
+| The Drowned Abbey | IV | Drowned — moonlit sea-green | ✅ complete — see git log `map 4` |
+| Cinderforge | V | Ember — ash, basalt and lava | ⬜ next |
+| The Riven Sky | VI | Astral — indigo, starlight and aether | ⬜ planned |
+
+Expansion rules: one map per commit + push; update `docs/EXPANSION_NOTES.md`, README, PROGRESS and DEVLOG each time;
+add biome + palette + miniature + labels; run `typecheck`, unit tests, `balance --map=<id>`, E2E and a real browser
+check; keep existing profiles compatible. Campaign now uses a two-page **pass archive** (I–III / IV–VI) so six cards
+fit the existing layout; page switching selects the first pass on that page.
 ## What is in the repository
 
 - **Game:** 3 maps × 20 waves × 3 difficulties; 6 tower families × 3 tiers × 2 masteries; 10 enemy archetypes incl.

@@ -56,3 +56,14 @@ Short, factual notes on each stage. Newest entries at the bottom.
 - Verified: typecheck clean, 72/72 unit, 6/6 E2E, campaign archive at 1440×900/1280×720/1024×768, fresh-profile
   sealed Pass IV, cleared-I–III profile auto-lands on page 2, live Drowned Abbey run begun, zero console/page errors.
 - Committed and pushed (see git log `map 4`). Next: Map V — Cinderforge.
+## 2026-12-28 — Expansion: Map V — Cinderforge
+
+- Added `cinderforge` (MapId + new `ember` Biome), 75-cell lava-foundry zigzag (~3,600 px) with five bridge groups,
+  new ember render palette + mini palette, labels "Cinder"/"Cinder forge", start values and tests.
+- Campaign page 2 now holds two centred cards; added data-page-count layout rules for 1-/2-card pages and responsive
+  fallback. `scripts/balance.ts` `--map` filter kept; 14-tower bot retained after 18-tower experiment hurt boss kills.
+- Balance tuning: several Warden-loss configurations ended at `hpMult 1.25 / speedMult 1.04 / gold 400 / lives 26 /
+  Merciless`, giving Wanderer WIN 33/33, Warden WIN 3/26, Nightmare LOSS at Wave 15 (14 cleared, boss at 7%).
+- Verified: typecheck clean, 72/72 unit, 6/6 E2E, page-2 layouts at 1440×900/1280×720/1024×768, cleared-I–IV profile
+  auto-lands on Cinderforge, live run gold 400/lives 26, ember battlefield rendered, zero console/page errors.
+- Committed and pushed (see git log `map 5`). Next: Map VI — The Riven Sky.

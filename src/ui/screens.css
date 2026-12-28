@@ -1268,6 +1268,17 @@
   margin: 0 auto;
 }
 
+/* A page holding only one or two passes stays centred instead of leaving a hole. */
+.ff-campaign-cards[data-page-count='1'] {
+  grid-template-columns: minmax(0, 426px);
+  max-width: 426px;
+}
+
+.ff-campaign-cards[data-page-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 872px;
+}
+
 .ff-campaign-card {
   position: relative;
   display: flex;
@@ -5433,5 +5444,12 @@
 
   .ff-campaign-page-open {
     padding-left: 7px;
+  }
+}
+@media (max-width: 900px) {
+  .ff-campaign-cards[data-page-count='1'],
+  .ff-campaign-cards[data-page-count='2'] {
+    grid-template-columns: 1fr;
+    max-width: 620px;
   }
 }

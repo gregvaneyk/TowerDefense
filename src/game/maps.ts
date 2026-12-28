@@ -6,7 +6,7 @@ export const MAP_CELL = 48;
 export const MAP_WIDTH = MAP_COLS * MAP_CELL;
 export const MAP_HEIGHT = MAP_ROWS * MAP_CELL;
 
-export const MAP_ORDER: MapId[] = ['frostgate', 'sundered', 'hollowcrown', 'drownedabbey'];
+export const MAP_ORDER: MapId[] = ['frostgate', 'sundered', 'hollowcrown', 'drownedabbey', 'cinderforge'];
 
 type TerrainChar = '.' | '=' | 'F' | 'R' | '# ' | '~';
 
@@ -443,6 +443,62 @@ const seeds: MapSeed[] = [
     difficultyLabel: 'Harrowing',
     accent: '#7fe3cf',
     unlockAfter: 'hollowcrown',
+  },
+  {
+    id: 'cinderforge',
+    numeral: 'V',
+    name: 'Cinderforge',
+    subtitle: "Where the legion's steel is born",
+    description:
+      "The furnaces that armed the Hollow King's legions never went cold. Slag channels cut the foundry floor into islands of black stone; the dead march harder here, forged in ash and iron.",
+    biome: 'ember',
+    pathCells: [
+      [-1, 12],
+      [4, 12],
+      [4, 4],
+      [10, 4],
+      [10, 14],
+      [16, 14],
+      [16, 6],
+      [22, 6],
+      [22, 15],
+      [27, 15],
+      [27, 8],
+      [32, 8],
+    ],
+    obstacles: [
+      { x: 0, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 11, y: 0, w: 4, h: 2, ch: 'R' },
+      { x: 17, y: 0, w: 3, h: 2, ch: 'F' },
+      { x: 23, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 28, y: 0, w: 4, h: 2, ch: 'R' },
+      { x: 6, y: 3, w: 2, h: 1, ch: '~' },
+      { x: 6, y: 5, w: 2, h: 1, ch: '~' },
+      { x: 11, y: 8, w: 5, h: 4, ch: '~' },
+      { x: 17, y: 8, w: 5, h: 4, ch: '~' },
+      { x: 18, y: 5, w: 2, h: 1, ch: '~' },
+      { x: 18, y: 7, w: 2, h: 1, ch: '~' },
+      { x: 23, y: 9, w: 2, h: 3, ch: '~' },
+      { x: 25, y: 10, w: 2, h: 5, ch: '~' },
+      { x: 28, y: 10, w: 2, h: 5, ch: '~' },
+      { x: 0, y: 13, w: 3, h: 2, ch: '~' },
+      { x: 0, y: 15, w: 9, h: 3, ch: '~' },
+      { x: 5, y: 7, w: 3, h: 3, ch: '~' },
+      { x: 28, y: 3, w: 4, h: 2, ch: '~' },
+      { x: 11, y: 2, w: 2, h: 2, ch: 'R' },
+      { x: 23, y: 3, w: 3, h: 2, ch: 'R' },
+      { x: 16, y: 2, w: 3, h: 2, ch: 'R' },
+      { x: 23, y: 13, w: 2, h: 2, ch: 'R' },
+      { x: 28, y: 15, w: 4, h: 2, ch: 'R' },
+      { x: 11, y: 12, w: 3, h: 2, ch: 'F' },
+    ],
+    hpMult: 1.25,
+    speedMult: 1.04,
+    gold: 400,
+    lives: 26,
+    difficultyLabel: 'Merciless',
+    accent: '#ffad78',
+    unlockAfter: 'drownedabbey',
   },];
 
 export const MAPS: Record<MapId, MapDef> = Object.fromEntries(

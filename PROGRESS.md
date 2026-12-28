@@ -1,7 +1,7 @@
 # Frostfall — Build Progress & Continuity Notes
 
 > Working log and hand-off for the build. Every stage was committed and pushed to GitHub so work can resume from any
-> point. Last updated: 2026-12-28 (expansion: Map IV complete; Maps V–VI next).
+> point. Last updated: 2026-12-28 (expansion: Maps IV–V complete; Map VI next).
 
 ## Mission
 
@@ -31,8 +31,8 @@ time with progress saved after each**. Work is tracked in detail in `docs/EXPANS
 | Map | Numeral | Biome | State |
 | --- | --- | --- | --- |
 | The Drowned Abbey | IV | Drowned — moonlit sea-green | ✅ complete — see git log `map 4` |
-| Cinderforge | V | Ember — ash, basalt and lava | ⬜ next |
-| The Riven Sky | VI | Astral — indigo, starlight and aether | ⬜ planned |
+| Cinderforge | V | Ember — ash, basalt and lava | ✅ complete — see git log `map 5` |
+| The Riven Sky | VI | Astral — indigo, starlight and aether | ⬜ next |
 
 Expansion rules: one map per commit + push; update `docs/EXPANSION_NOTES.md`, README, PROGRESS and DEVLOG each time;
 add biome + palette + miniature + labels; run `typecheck`, unit tests, `balance --map=<id>`, E2E and a real browser

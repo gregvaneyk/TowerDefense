@@ -110,6 +110,7 @@ const BIOME_LABEL: Record<Biome, string> = {
   twilight: 'Twilight',
   eclipse: 'Eclipse',
   drowned: 'Drowned',
+  ember: 'Cinder',
 };
 
 const BIOME_ROAD: Record<Biome, string> = {
@@ -117,6 +118,7 @@ const BIOME_ROAD: Record<Biome, string> = {
   twilight: 'Twilight crossing',
   eclipse: 'Eclipse road',
   drowned: 'Drowned causeway',
+  ember: 'Cinder forge',
 };
 
 /* -------------------------------------------------------------------------- */
@@ -720,7 +722,7 @@ export function CampaignScreen({
               })}
             </div>
           ) : null}
-          <div className="ff-campaign-cards" role="group" aria-label="Choose a pass">
+          <div className="ff-campaign-cards" data-page-count={pageMaps.length} role="group" aria-label="Choose a pass">
             {pageMaps.map((id) => {
               const card = MAPS[id];
               const globalIndex = MAP_ORDER.indexOf(id);

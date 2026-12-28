@@ -8,9 +8,9 @@ Working checklist (updated after each map):
 
 | Map | Numeral | Biome | State |
 | --- | --- | --- | --- |
-| The Drowned Abbey | IV | Drowned — moonlit sea-green | ✅ complete (this stage) |
-| Cinderforge | V | Ember — ash, basalt and lava | ⬜ planned |
-| The Riven Sky | VI | Astral — indigo, starlight and aether | ⬜ planned |
+| The Drowned Abbey | IV | Drowned — moonlit sea-green | ✅ complete — Map IV |
+| Cinderforge | V | Ember — ash, basalt and lava | ✅ complete — Map V |
+| The Riven Sky | VI | Astral — indigo, starlight and aether | ⬜ next |
 
 ## Campaign integration
 
@@ -53,10 +53,37 @@ pagination, dynamic pass counts, six-pip tier), `src/ui/screens.css` (archive st
 
 ## Map V — Cinderforge
 
-Planned: volcanic foundry route around slag channels and a great forge pit, new `ember` palette (ash snow, basalt,
-molten channels, ember aurora), 3,600 px zigzag, more speed and armour pressure, unlock after The Drowned Abbey.
+- **ID:** `cinderforge`; **biome:** `ember` (new); **unlock:** clear The Drowned Abbey.
+- **Route:** 75 path cells (~3,600 px): a foundry zigzag from the west gate down the loading yard, across the great
+  forge pit, through the slag channels and out past the cooling yard. Five bridge groups cross lava channels, including
+  the long east causeway over the great furnace.
+- **Terrain:** 306 buildable cells; central forge pit, four large lava fields, slag channels, furnaces, basalt ruins
+  and charred pines. The open centre gives flexible build space but the fast route punishes thin coverage.
+- **Modifier profile:** `hpMult 1.25`, `speedMult 1.04`, 400 starting gold, **26 lives**, label **Merciless**.
+  The deep vaults give this foundry more reserve lives than the abbey; the route is longer and faster, and the bot
+  finishes Warden on 3/26 — a knife-edge compared with the abbey's 14/20.
+- **Art:** new `ember` palette (ash snow, black basalt, glowing lava channels in orange/gold, ember-and-violet
+  aurora) + `MINI_PALETTES.ember`; labels "Cinder" / "Cinder forge". Lava is rendered by the existing water/bridge
+  pipeline using the ember palette, so bridges read as forge causeways with lanterns.
+- **Balance (auto-player):** Wanderer **WIN 33/33**, Warden **WIN 3/26** (16 min sim), Nightmare **LOSS at Wave 15**
+  (14 cleared, 0/20; Pale Matriarch at 7%). Tuning history: initial `1.34 HP / 1.06 speed / 380 gold / 20 lives`
+  lost Warden at Wave 20; `1.30/1.04/400/20`, `1.30/1.04/400/24`, `1.27/1.03/400/24`, `1.25/1.03/400/22` also lost
+  Warden to accumulated boss/add leaks; the final `1.25 / 1.04 / 400 / 26` profile wins Warden with 3 lives, making
+  Cinderforge the tightest Warden clear of the five passes while keeping Nightmare a step beyond.
+- **Verification:** typecheck clean; 72/72 unit tests; 6/6 E2E; campaign page 2 measured at 1440×900, 1280×720 and
+  1024×768 with two centred cards, page tabs "The First Watch"/"The Deeper Dark", no overflow; cleared-I–IV profile
+  auto-lands on page 2 with Cinderforge selected and Begin Vigil enabled; started a live Cinderforge run
+  (gold 400, lives 26); zero console/page errors; canvas mean colour confirms the warm ember palette.
+- **Commit:** see `git log --oneline --grep "map 5"`.
+
+### Files touched
+
+`src/game/types.ts` (MapId/Biome), `src/game/maps.ts` (seed + MAP_ORDER), `src/game/engine.test.ts` (start-value table),
+`src/render/palette.ts` (ember palette), `src/ui/menu-art.tsx` (ember mini palette), `src/ui/screens.tsx` (biome labels,
+page-count attribute), `src/ui/screens.css` (centred 1-/2-card pages), `scripts/balance.ts` (`--map` filter restored
+target to 14 after an experiment with 18 was worse for boss kills), docs.
 
 ## Map VI — The Riven Sky
 
-Planned: an astral observatory route crossing three star-pools and a central chasm, new `astral` palette (indigo,
+Next: an astral observatory route crossing three star-pools and a central chasm, new `astral` palette (indigo,
 silver, magenta/cyan aurora), ~3,888 px route with the fewest buildable refuges of any pass, unlock after Cinderforge.

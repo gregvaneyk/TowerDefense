@@ -54,8 +54,8 @@ More screenshots — mastery choice, Field Manual, settings, endless results, un
 
 ## The game
 
-- **4 handcrafted maps** — Frostgate Pass, The Sundered Reach, The Hollow Crown, and The Drowned Abbey — each with its own
-  landscape, winding route, difficulty modifiers, and 20-wave campaign.
+- **5 handcrafted maps** — Frostgate Pass, The Sundered Reach, The Hollow Crown, The Drowned Abbey, and Cinderforge — each with
+  its own landscape, winding route, difficulty modifiers, and 20-wave campaign.
 - **6 tower families, 3 tiers each, and 2 mastery specialisations** at tier IV — 30 tower configurations:
   - **Ranger's Roost** → *Moonstalker* (boss-killing crits) or *Windrunner* (three-target volleys)
   - **Ember Mortar** → *Dragonfire* (huge burning blasts) or *Siegebreaker* (boss damage + stuns)
@@ -139,6 +139,7 @@ patterns return with endlessly scaling health — and no final dawn.
 | II · The Sundered Reach | Clear Frostgate Pass on any difficulty | A frozen river splits the field into three crossings. Tactical. |
 | III · The Hollow Crown | Clear The Sundered Reach on any difficulty | A short, dark road with few safe places to stand. Relentless. |
 | IV · The Drowned Abbey | Clear The Hollow Crown on any difficulty | A flooded cloister with a long winding route and eleven water crossings. Harrowing. |
+| V · Cinderforge | Clear The Drowned Abbey on any difficulty | A volcanic foundry of slag channels and lava bridges; faster foes, deep vaults of lives. Merciless. |
 
 | Difficulty | Enemy health | Speed | Gold | Lives | Score |
 | --- | --- | --- | --- | --- | --- |
@@ -189,7 +190,7 @@ src/
   game/        Pure, deterministic simulation, data, maps and shared types (no DOM)
     types.ts   Shared contracts
     data.ts    Towers, enemies, waves, abilities, difficulties, helpers
-    maps.ts    handcrafted 32×18 maps, terrain, rounded path sampling (4 at this stage)
+    maps.ts    handcrafted 32×18 maps, terrain, rounded path sampling (5 at this stage)
     engine.ts  stepGame, commands, events, auras, statuses, bosses, progression
   render/      Canvas 2D world renderer: map art, towers, enemies, weather, effects
   ui/          React interface: title/campaign/modals, HUD, sigils, first-watch coach and chronicle

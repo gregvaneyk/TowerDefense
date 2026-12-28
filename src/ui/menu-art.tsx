@@ -975,6 +975,18 @@ const MINI_PALETTES: Record<Biome, MiniPalette> = {
     rockLit: '#86a69b',
     pathA: '#d8d4b6',
     pathB: '#788272',
+  },
+  ember: {
+    bgA: '#4a2524',
+    bgB: '#2a1617',
+    bgC: '#10090b',
+    water: '#ffad6a',
+    forest: '#3a221b',
+    forestLit: '#7a432c',
+    rock: '#644d43',
+    rockLit: '#a2826e',
+    pathA: '#e5c8a8',
+    pathB: '#876c57',
   },};
 
 export interface MapMiniatureProps {

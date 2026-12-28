@@ -423,6 +423,9 @@ describe('createGame', () => {
       'drownedabbey:wanderer': [403, 25],
       'drownedabbey:warden': [360, 20],
       'drownedabbey:nightmare': [349, 15],
+      'cinderforge:wanderer': [448, 33],
+      'cinderforge:warden': [400, 26],
+      'cinderforge:nightmare': [388, 20],
     };
     for (const mapId of MAP_ORDER) {
       for (const difficulty of DIFFICULTY_ORDER) {

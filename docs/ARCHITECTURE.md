@@ -3,7 +3,7 @@
 ## Product in one paragraph
 
 **Frostfall: The Last Bastion** is an original dark-fantasy tower defense for the browser, inspired by the classic
-Warcraft III custom tower-defense maps. The player defends a frozen northern pass across 3 handcrafted maps, each with
+Warcraft III custom tower-defense maps. The player defends the northern watch across 6 handcrafted maps (3 original + 3 expansion), each with
 20 waves and a final boss, 3 difficulties, 6 tower families with level 3 → mastery specialisations, 10 enemy types,
 3 active hero abilities, and an Endless mode. Runs entirely client-side (Vite + React + TypeScript + Canvas 2D +
 WebAudio), with no backend and no copyrighted Warcraft assets.
@@ -160,7 +160,7 @@ Export React components; lead will integrate:
   (original SVG/CSS: aurora, mountains, citadel silhouette, snow, embers), primary buttons (Continue if save
   exists, New Vigil, How to Play, Settings), small footer "Inspired by the classic Warcraft III custom tower-defense
   maps" + "An original game • No affiliation with Blizzard Entertainment", save summary/best score if available.
-- `CampaignScreen` — three map cards (path-preview SVG via `getPathPreview`, name, numeral, description, difficulty
+- `CampaignScreen` — paginated pass archive (3 map cards per page: I–III / IV–VI; path-preview SVG via `getPathPreview`, name, numeral, description, difficulty
   label, lock state, best record/cleared badge), difficulty selector (3), selected map/difficulty details, Begin
   Vigil, Back, Manual/Settings access, with `onStart(mapId, difficulty)`, progress data.
 - `ManualModal` — visually excellent field manual: overview, controls & hotkeys, tower roles, enemy/affix summary,

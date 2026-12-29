@@ -241,5 +241,31 @@ await page.getByRole('button', { name: /Return to Campaign/i }).click();
 await page.waitForTimeout(900);
 await shot('10-campaign-unlocked');
 
+// The Deeper Dark: a profile that has held passes I–V opens on The Riven Sky.
+await page.evaluate(() => {
+  const p = JSON.parse(localStorage.getItem('frostfall.progress.v1') ?? '{}');
+  for (const id of ['sundered', 'hollowcrown', 'drownedabbey', 'cinderforge']) {
+    p.maps[id] = { cleared: { warden: true }, bestScore: { warden: 50_000 }, bestWave: 20, endlessBest: 0 };
+  }
+  localStorage.setItem('frostfall.progress.v1', JSON.stringify(p));
+});
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForTimeout(900);
+await page.getByRole('button', { name: /New Vigil/i }).first().click();
+await page.waitForTimeout(800);
+await shot('11-campaign-deeper-dark');
+await page.getByRole('button', { name: /Begin Vigil/i }).click();
+await page.waitForFunction(() => window.__FROSTFALL__?.getState()?.mapId === 'rivensky');
+await page.waitForTimeout(1300);
+await shot('12-riven-sky');
+
+// The two other new passes, captured straight from their live first-watch state.
+await page.evaluate(() => window.__FROSTFALL__.startGame('drownedabbey', 'warden'));
+await page.waitForTimeout(1600);
+await shot('13-drowned-abbey');
+await page.evaluate(() => window.__FROSTFALL__.startGame('cinderforge', 'warden'));
+await page.waitForTimeout(1600);
+await shot('14-cinderforge');
+
 await browser.close();
 console.log('Done — screenshots written to docs/screenshots');

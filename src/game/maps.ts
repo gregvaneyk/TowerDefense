@@ -6,7 +6,7 @@ export const MAP_CELL = 48;
 export const MAP_WIDTH = MAP_COLS * MAP_CELL;
 export const MAP_HEIGHT = MAP_ROWS * MAP_CELL;
 
-export const MAP_ORDER: MapId[] = ['frostgate', 'sundered', 'hollowcrown', 'drownedabbey', 'cinderforge'];
+export const MAP_ORDER: MapId[] = ['frostgate', 'sundered', 'hollowcrown', 'drownedabbey', 'cinderforge', 'rivensky'];
 
 type TerrainChar = '.' | '=' | 'F' | 'R' | '# ' | '~';
 
@@ -499,6 +499,64 @@ const seeds: MapSeed[] = [
     difficultyLabel: 'Merciless',
     accent: '#ffad78',
     unlockAfter: 'drownedabbey',
+  },
+  {
+    id: 'rivensky',
+    numeral: 'VI',
+    name: 'The Riven Sky',
+    subtitle: 'Where the first oath was sworn',
+    description:
+      'Above the storm, where the first oath bound the north to the dark, the last seal hangs broken. A long road crosses three star-pools and a central chasm — the fewest refuges, the coldest sky, and the night’s final answer.',
+    biome: 'astral',
+    pathCells: [
+      [-1, 9],
+      [4, 9],
+      [4, 2],
+      [10, 2],
+      [10, 15],
+      [16, 15],
+      [16, 5],
+      [22, 5],
+      [22, 13],
+      [27, 13],
+      [27, 3],
+      [32, 3],
+    ],
+    obstacles: [
+      { x: 0, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 6, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 12, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 18, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 23, y: 0, w: 4, h: 2, ch: 'F' },
+      { x: 28, y: 0, w: 4, h: 2, ch: 'R' },
+      { x: 5, y: 4, w: 5, h: 5, ch: '~' },
+      { x: 11, y: 4, w: 2, h: 3, ch: '~' },
+      { x: 12, y: 8, w: 4, h: 4, ch: '~' },
+      { x: 17, y: 8, w: 2, h: 4, ch: '~' },
+      { x: 23, y: 7, w: 4, h: 4, ch: '~' },
+      { x: 20, y: 8, w: 2, h: 3, ch: '~' },
+      { x: 28, y: 7, w: 2, h: 4, ch: '~' },
+      { x: 29, y: 4, w: 3, h: 3, ch: '~' },
+      { x: 0, y: 16, w: 9, h: 2, ch: '~' },
+      { x: 0, y: 15, w: 3, h: 1, ch: '~' },
+      { x: 0, y: 11, w: 3, h: 3, ch: 'F' },
+      { x: 12, y: 12, w: 3, h: 2, ch: 'R' },
+      { x: 23, y: 2, w: 3, h: 2, ch: 'R' },
+      { x: 23, y: 14, w: 3, h: 2, ch: 'F' },
+      { x: 18, y: 13, w: 3, h: 2, ch: 'R' },
+      { x: 29, y: 13, w: 3, h: 2, ch: 'F' },
+      { x: 1, y: 5, w: 2, h: 2, ch: 'F' },
+      { x: 6, y: 10, w: 3, h: 2, ch: 'R' },
+      { x: 14, y: 6, w: 1, h: 2, ch: 'R' },
+      { x: 24, y: 11, w: 2, h: 2, ch: 'R' },
+    ],
+    hpMult: 1.33,
+    speedMult: 1.06,
+    gold: 430,
+    lives: 32,
+    difficultyLabel: 'Mythic',
+    accent: '#a9b8ff',
+    unlockAfter: 'cinderforge',
   },];
 
 export const MAPS: Record<MapId, MapDef> = Object.fromEntries(

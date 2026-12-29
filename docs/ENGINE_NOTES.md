@@ -92,23 +92,32 @@ upgrades, boss-focused targeting on boss nights, abilities on clusters/bosses, e
 
 | Map | Wanderer | Warden | Nightmare |
 | --- | --- | --- | --- |
-| Frostgate Pass | WIN — 25/25 lives | WIN — 20/20 | LOSS at Wave 20 — 19 cleared, 0/15 |
-| The Sundered Reach | WIN — 25/25 | WIN — 20/20 | LOSS at Wave 20 — 19 cleared, 0/15 |
-| The Hollow Crown | WIN — 23/23 | WIN — 18/18 | LOSS at Wave 20 — 19 cleared, 0/14 |
+| Frostgate Pass | WIN — 25/25 lives | WIN — 20/20 | LOSS at Wave 20 — 19 cleared, 0/15; King 6% |
+| The Sundered Reach | WIN — 25/25 | WIN — 20/20 | LOSS at Wave 20 — 19 cleared, 0/15; King 7% |
+| The Hollow Crown | WIN — 23/23 | WIN — 18/18 | LOSS at Wave 20 — 19 cleared, 0/14; King 0% |
+| The Drowned Abbey | WIN — 25/25 | WIN — 14/20 | LOSS at Wave 20 — 19 cleared, 0/15; King 5% |
+| Cinderforge | WIN — 33/33 | WIN — 3/26 | LOSS at Wave 15 — 14 cleared, 0/20; Matriarch 7% |
+| The Riven Sky | WIN — 22/40 | WIN — 7/32 | LOSS at Wave 15 — 14 cleared, 0/24; Matriarch 26% |
 
-The bot wins every Warden run and clears 19/20 on every Nightmare run; on Nightmare the final bosses were reduced to
-0–7% health before leaking, so Nightmare is intended as a genuinely punishing final difficulty that rewards better
-targeting, tower stacking and ability timing than the simple bot. Earlier tuning made bosses leak too often on Warden
-(every Warden run was lost at Wave 20), so boss HP/leak values and Nightmare multipliers were adjusted; see
-`src/game/data.ts` (boss entries) and the README difficulty table.
+The bot wins every Wanderer and Warden run on all six passes. Warden margins tighten across the new passes (Drowned
+Abbey 14/20, Cinderforge 3/26, Riven Sky 7/32); Nightmare is intentionally a step beyond — the reference bot reaches
+the final boss on I–IV (0–7% health remaining) and is stopped at Wave 15 on V–VI. A human who focuses the boss sooner,
+concentrates upgrades and times cooldowns can go further. Expansion details and per-map tuning histories are in
+`docs/EXPANSION_NOTES.md`; the balance baseline is Warden.
 
 ### Tuning history (for future maintainers)
 
-- Boss leak values: Gravewarden 6→5, Bone Tyrant 7→6, Pale Matriarch 8→7, Hollow King 20→12.
-- Boss HP: Gravewarden 2500→2300, Bone Tyrant 5200→4600, Pale Matriarch 7800→6600, Hollow King 14500→11200.
-- Nightmare: HP 1.34→1.28, speed 1.08→1.05, gold 0.95→0.97, lives 0.70→0.75, score 1.65→1.60.
-- Before the Warden fixes the bot lost all three Warden runs on the final boss; after them it wins all three, with
-  Nightmare still only reachable for the bot at wave 20.
+- Boss leak values (original build): Gravewarden 6→5, Bone Tyrant 7→6, Pale Matriarch 8→7, Hollow King 20→12.
+- Boss HP (original build): Gravewarden 2500→2300, Bone Tyrant 5200→4600, Pale Matriarch 7800→6600, Hollow King 14500→11200.
+- Nightmare (original build): HP 1.34→1.28, speed 1.08→1.05, gold 0.95→0.97, lives 0.70→0.75, score 1.65→1.60.
+- Before the original Warden fixes the bot lost all three original Warden runs on the final boss; after them it won all three.
+- Expansion IV: `drownedabbey` — hp 1.26, speed 1.02, gold 360, lives 20 (Warden 14/20; Nightmare Wave 20, King 5%).
+- Expansion V: `cinderforge` — initial 1.34/1.06/380/20 lost Warden; tuned through 1.30/1.04/400/20,
+  1.30/1.04/400/24, 1.27/1.03/400/24, 1.25/1.03/400/22; final 1.25/1.04/400/26 gives Warden 3/26, Nightmare Wave 15.
+- Expansion VI: `rivensky` — initial 1.33/1.06/430/24 gave Wanderer 12/30 and Warden loss at Wave 20; final reserves 32
+  give Wanderer 22/40, Warden 7/32, Nightmare Wave 15.
+- Bot experiment: raising the auto-player target from 14 to 18 towers was worse for boss kills (fewer masteries) and
+  was reverted; the reference bot stays at max 14 towers.
 
 ## Known limits
 

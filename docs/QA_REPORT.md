@@ -1,6 +1,6 @@
 # QA Report — Frostfall: The Last Bastion
 
-Last verified: 2026-12-25 (evening, Africa/Johannesburg) on Windows with system Chrome (headless via Playwright).
+Last verified: 2026-12-29 (six-map expansion, Africa/Johannesburg) on Windows with system Chrome (headless via Playwright). The original 3-map verification was 2026-12-25; the expansion addendum below supersedes counts/tables.
 
 ## Test summary
 
@@ -11,11 +11,11 @@ Last verified: 2026-12-25 (evening, Africa/Johannesburg) on Windows with system 
 | Simulation engine | `npx vitest run src/game/engine.test.ts` | ✅ 42 / 42 |
 | Storage & progression | `npx vitest run src/state/storage.test.ts` | ✅ 7 / 7 |
 | Audio logic & fallback | `npx vitest run src/audio/audio.test.ts` | ✅ 23 / 23 |
-| Browser E2E (Chrome) | `npm run test:e2e` | ✅ **6 / 6** in ~1.0 min |
+| Browser E2E (Chrome) | `npm run test:e2e` | ✅ **7 / 7** in ~0.9 min (six-map build) |
 | Production build | `npm run build` | ✅ built; ~844 kB JS (244 kB gzip), ~254 kB CSS (84 kB gzip), fonts self-hosted |
 | Production preview smoke | `npm run preview`, Playwright against `:4174` | ✅ title → campaign → game → 2 towers → wave 1 combat; 0 console/page errors; 0 failed requests |
-| Balance auto-play | `npm run balance` | ✅ 3/3 Wanderer wins, 3/3 Warden wins; Nightmare clears 19/20 on all maps (see below) |
-| Visual evidence | `npm run screenshots` | ✅ 11 PNGs in `docs/screenshots/` |
+| Balance auto-play | `npm run balance` | ✅ **6/6 Wanderer wins, 6/6 Warden wins**; Nightmare: 19/20 on I–IV, 14/20 on V–VI (see expansion addendum) |
+| Visual evidence | `npm run screenshots` | ✅ **15 PNGs** in `docs/screenshots/` (1440×900) |
 
 ### Browser E2E scenarios (all passing)
 
@@ -71,6 +71,83 @@ brings the final boss to 0–7% before losing. Nightmare is deliberately a step 
 targets the boss sooner, concentrates upgrades on fewer towers, or times cooldowns better can finish it. If future
 playtesting finds Nightmare unreasonable, lower `enemyHpMult` in `DIFFICULTIES.nightmare` (currently 1.28) or
 `Hollow King` hp slightly; no other system needs to change.
+
+
+## Six-map expansion addendum (2026-12-29)
+
+The user asked for three more maps, added one at a time and saved after each. All three are complete and pushed
+(`map 4` `889d0bb`, `map 5` `111600f`, `map 6` — see git log); detailed design/tuning notes live in
+[EXPANSION_NOTES.md](EXPANSION_NOTES.md).
+
+### What changed
+
+- **New passes:** IV **The Drowned Abbey** (`drowned`, 65-cell/3,120 px flooded cloister, 11 bridge groups, 282 buildable
+  cells, `hpMult 1.26 / speed 1.02 / 360 gold / 20 lives`, *Harrowing*); V **Cinderforge** (`ember`, 75-cell/3,600 px
+  lava-foundry zigzag, 5 bridge groups, 306 buildable cells, `1.25 / 1.04 / 400 gold / 26 lives`, *Merciless*);
+  VI **The Riven Sky** (`astral`, 81-cell/3,888 px star-observatory route, 4 bridge groups, 278 buildable cells,
+  `1.33 / 1.06 / 430 gold / 32 lives`, *Mythic*).
+- **Biomes:** new original palettes + miniature palettes for `drowned`, `ember`, `astral` in `src/render/palette.ts`
+  and `src/ui/menu-art.tsx`; labels in the campaign/Manual. Lava and star-pools reuse the water/bridge renderer with
+  the new palettes, so bridges and lanterns light up automatically.
+- **Unlock chain:** Frostgate → Sundered → Hollow Crown → Drowned Abbey → Cinderforge → Riven Sky. Existing profiles
+  load unchanged; new pass records default to empty. Records/endless bests/unlocks use the existing storage engine.
+- **Campaign archive:** six cards could not fit the old single row, so the campaign now shows two pages of three
+  — "The First Watch" (I–III) and "The Deeper Dark" (IV–VI) — via a compact archive switch above the cards. Pages with
+  one or two cards are centred; sealed pages show locked cards and a disabled "Pass Sealed" CTA; clicking a sealed
+  card never clears a valid selection. Title/campaign pass counters and card tier pips are now dynamic (six pips).
+- **Manual/README:** pass copy is count-neutral; map lists are driven by `MAP_ORDER`; README and docs updated.
+- **Balance script:** `scripts/balance.ts --map=<id>` for per-map runs. Final full report below.
+
+### Final six-map balance (`npm run balance`)
+
+| Map | Wanderer | Warden | Nightmare (reference bot) |
+| --- | --- | --- | --- |
+| Frostgate Pass | WIN 25/25 | WIN 20/20 | LOSS Wave 20 — 19 cleared, 0/15; King 6% |
+| The Sundered Reach | WIN 25/25 | WIN 20/20 | LOSS Wave 20 — 19 cleared, 0/15; King 7% |
+| The Hollow Crown | WIN 23/23 | WIN 18/18 | LOSS Wave 20 — 19 cleared, 0/14; King 0% |
+| The Drowned Abbey | WIN 25/25 | WIN 14/20 | LOSS Wave 20 — 19 cleared, 0/15; King 5% |
+| Cinderforge | WIN 33/33 | WIN 3/26 | LOSS Wave 15 — 14 cleared, 0/20; Matriarch 7% |
+| The Riven Sky | WIN 22/40 | WIN 7/32 | LOSS Wave 15 — 14 cleared, 0/24; Matriarch 26% |
+
+Wanderer and Warden are winnable on every pass with the reference bot; Warden margins tighten across the new passes
+(Drowned 14/20, Cinderforge 3/26, Riven Sky 7/32). Nightmare remains the expert tier: the bot reaches the final boss
+on I–IV and is stopped at Wave 15 on the two hardest new passes. Tuning histories (several rejected Warden profiles)
+are recorded in `docs/EXPANSION_NOTES.md`. If Nightmare proves unreasonable in human play, adjust
+`DIFFICULTIES.nightmare` or boss HP globally; Warden is the intended balance baseline.
+
+### Expansion verification
+
+- **E2E (7/7):** new 7th scenario `six-pass archive: sealed deeper dark, unlock chain, Cinderforge → Riven Sky`
+  verifies: two archive pages; fresh-profile Deeper Dark fully sealed and disabled "Pass Sealed" CTA; archive switching
+  back to The First Watch; seeding passes I–IV cleared auto-opens page 2 on Cinderforge; clicking sealed Riven Sky keeps
+  Cinderforge selected; live Cinderforge run (400 gold, 26 lives); victory unlocks Riven Sky; campaign auto-lands on it;
+  live Riven Sky run (430 gold, 32 lives); zero console/page errors. Existing 6 scenarios still pass unchanged.
+- **Layout probes:** six-map archive page 2 with 3 cards fits without overflow:
+  - 1440×900: page tabs 36 px; cards 1320×362 at y=192; council 1320×235 ends y=803; footer ends 887; no scroll.
+  - 1280×720: cards 1198×310 at y=134; council ends 667; footer ends 712; fits 720.
+  - 1024×768: cards 958×283 at y=178; council ends 670; footer ends 756; fits 768.
+  - Two-card page (during Map V stage) was measured as 872 px wide centred at 1440/1280/1024; single-card page centred
+    via `data-page-count`; responsive <=900 px falls back to one column.
+- **Live runs:** Drowned Abbey, Cinderforge and Riven Sky each started from the real campaign (or diagnostic
+  `startGame` for capture) with expected gold/lives; new biome canvases rendered (mean colour checks: drowned cool
+  teal, ember warm [94,67,54], astral blue [65,80,111]); zero console/page errors.
+- **Screenshots:** recaptured 15 PNGs at 1440×900, including `11-campaign-deeper-dark.png`, `12-riven-sky.png`,
+  `13-drowned-abbey.png`, `14-cinderforge.png`; earlier shots now show the six-pass archive UI where relevant.
+- **Build/tests:** typecheck clean; 72/72 unit; 7/7 E2E; `npm run build` succeeds. Production preview smoke was rerun
+  on the final six-map build: seeded I–V profile → campaign page 2 active → Riven Sky selected → Begin Vigil →
+  live state `{map: rivensky, gold: 430, lives: 32, wave: 1, phase: prep}` with 0 console/page errors and 0 failed
+  requests; canvas backing 995×559 matched its CSS box.
+
+### Bugs / UX issues fixed during expansion
+
+| Issue | Fix |
+| --- | --- |
+| Sealed map cards were inert but selecting a sealed page left the previous pass's details visible | Archive switch selects the page's first pass (even if sealed), so the council and CTA show "Pass Sealed" consistently |
+| Page 2 with one or two cards left an empty hole / off-centre cards | `data-page-count` CSS centres 1-/2-card pages; 3-card pages keep the full 3-column grid |
+| Title "Passes held / 3", campaign "of 3 passes", 3-pip card tiers and Manual "three passes" hard-coded | All now use `MAP_ORDER.length` / dynamic mapping; manual copy is count-neutral |
+| Cinderforge Warden was unwinnable for the reference bot across several profiles | Tuned to `hpMult 1.25 / speed 1.04 / gold 400 / lives 26 / Merciless`; Warden now wins 3/26; tuning history documented |
+| Riven Sky Warden lost with 24 lives | Raised reserve lives to 32 (Mythic) after testing; Warden now wins 7/32; Nightmare remains hard |
+| Cinderforge/Riven Sky canvas palette not defined for new biomes | Added full `drowned` / `ember` / `astral` palettes and mini palettes; screens labels updated |
 
 ## Bugs found and fixed during QA
 

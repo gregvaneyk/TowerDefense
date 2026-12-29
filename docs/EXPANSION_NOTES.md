@@ -2,7 +2,8 @@
 
 The original build shipped with three passes (Frostgate Pass, The Sundered Reach, The Hollow Crown). This expansion adds
 three more passes **one at a time**, each with its own handcrafted route, new original biome palette, map modifier
-profile, balance pass, browser QA and its own commit/push.
+profile, balance pass, browser QA and its own commit/push. **All three are complete** (commits `889d0bb`, `111600f`, and
+the Map VI commit in git log).
 
 Working checklist (updated after each map):
 
@@ -10,7 +11,7 @@ Working checklist (updated after each map):
 | --- | --- | --- | --- |
 | The Drowned Abbey | IV | Drowned — moonlit sea-green | ✅ complete — Map IV |
 | Cinderforge | V | Ember — ash, basalt and lava | ✅ complete — Map V |
-| The Riven Sky | VI | Astral — indigo, starlight and aether | ⬜ next |
+| The Riven Sky | VI | Astral — indigo, starlight and aether | ✅ complete — Map VI |
 
 ## Campaign integration
 
@@ -85,5 +86,42 @@ target to 14 after an experiment with 18 was worse for boss kills), docs.
 
 ## Map VI — The Riven Sky
 
-Next: an astral observatory route crossing three star-pools and a central chasm, new `astral` palette (indigo,
-silver, magenta/cyan aurora), ~3,888 px route with the fewest buildable refuges of any pass, unlock after Cinderforge.
+- **ID:** `rivensky`; **biome:** `astral` (new); **unlock:** clear Cinderforge.
+- **Route:** 81 path cells (~3,888 px), the longest pass: a high observatory road entering west, climbing the
+  star-cloister, plunging down the central axis, crossing through the orrery and climbing out past the east spire.
+  Four bridge groups span star-pools and the central chasm.
+- **Terrain:** 278 buildable cells — the fewest of any pass — with three star-pools, a central chasm, broken
+  observatory ruins, silent groves and a flooded western court. Strong chokepoints exist, but there is little room to
+  scatter a weak watch.
+- **Modifier profile:** `hpMult 1.33`, `speedMult 1.06`, 430 starting gold, **32 lives**, label **Mythic**.
+  The deep wards of the sky-sanctum grant the most reserve lives, but this is the heaviest enemy health and speed
+  profile in the game; the reference bot finishes Warden on 7/32 after losing stores to the early bosses and adds.
+- **Art:** new `astral` palette (silver-lilac snow, indigo abyss, starlit cyan aether, magenta/cyan aurora and warm
+  star-gold) + `MINI_PALETTES.astral`; labels "Astral" / "Riven sky".
+- **Balance (auto-player):** Wanderer **WIN 22/40**, Warden **WIN 7/32** (25 min sim), Nightmare **LOSS at Wave 15**
+  (14 cleared, 0/24; Pale Matriarch at 26%, Gravewarden 39%, Bone Tyrant 41%). Tuning history: initial
+  `1.33/1.06/430/24` gave Wanderer 12/30 and Warden LOSS at Wave 20 (24 lost); raising the map's reserve lives to 32
+  gives Warden a 7/32 clear while keeping Mythic the most punishing health/speed profile.
+- **Verification:** typecheck clean; 72/72 unit tests; **7/7 E2E** (new six-pass archive scenario covers archive
+  pages, sealed deeper dark, Cinderforge → Riven Sky unlock, both live runs); campaign page 2 with three cards measured
+  at 1440×900, 1280×720 and 1024×768 with no overflow; live Riven Sky run started (430 gold, 32 lives), astral
+  battlefield rendered; zero console/page errors.
+- **Commit:** see `git log --oneline --grep "map 6"`.
+
+### Files touched
+
+`src/game/types.ts` (MapId/Biome), `src/game/maps.ts` (seed + MAP_ORDER), `src/game/engine.test.ts` (start-value table),
+`src/render/palette.ts` (astral palette), `src/ui/menu-art.tsx` (astral mini palette), `src/ui/screens.tsx` (biome
+labels), docs, screenshots, tests.
+
+## Six-map final state
+
+- **6 handcrafted maps:** 3 original + 3 expansion, all 20 waves, 4 bosses, 3 trials and Endless records each.
+- **Unlock chain:** Frostgate → Sundered → Hollow Crown → Drowned Abbey → Cinderforge → Riven Sky.
+- **Campaign archive:** page 1 "The First Watch" (I–III), page 2 "The Deeper Dark" (IV–VI); page tabs show unsealed
+  counts; 1-/2-/3-card pages stay centred. Existing profiles keep all old records and simply gain empty new records.
+- **Balance auto-player (final):** Wanderer 6/6 wins; Warden 6/6 wins; Nightmare 0/6 for the reference bot — it clears
+  19/20 on the original three + Drowned Abbey (final boss at 0–7%) and 14/20 on Cinderforge + Riven Sky. Nightmare is
+  intentionally a step beyond; see `docs/QA_REPORT.md` and `docs/ENGINE_NOTES.md`.
+- **QA:** 72/72 unit tests, 7/7 Playwright E2E, production build + preview smoke, 15 screenshots in `docs/screenshots/`,
+  zero console/page errors in all final browser runs.

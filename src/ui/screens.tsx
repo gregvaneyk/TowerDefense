@@ -111,6 +111,7 @@ const BIOME_LABEL: Record<Biome, string> = {
   eclipse: 'Eclipse',
   drowned: 'Drowned',
   ember: 'Cinder',
+  astral: 'Astral',
 };
 
 const BIOME_ROAD: Record<Biome, string> = {
@@ -119,6 +120,7 @@ const BIOME_ROAD: Record<Biome, string> = {
   eclipse: 'Eclipse road',
   drowned: 'Drowned causeway',
   ember: 'Cinder forge',
+  astral: 'Riven sky',
 };
 
 /* -------------------------------------------------------------------------- */

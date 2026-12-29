@@ -426,6 +426,9 @@ describe('createGame', () => {
       'cinderforge:wanderer': [448, 33],
       'cinderforge:warden': [400, 26],
       'cinderforge:nightmare': [388, 20],
+      'rivensky:wanderer': [482, 40],
+      'rivensky:warden': [430, 32],
+      'rivensky:nightmare': [417, 24],
     };
     for (const mapId of MAP_ORDER) {
       for (const difficulty of DIFFICULTY_ORDER) {

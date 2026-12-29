@@ -1,7 +1,7 @@
 # Frostfall — Build Progress & Continuity Notes
 
 > Working log and hand-off for the build. Every stage was committed and pushed to GitHub so work can resume from any
-> point. Last updated: 2026-12-28 (expansion: Maps IV–V complete; Map VI next).
+> point. Last updated: 2026-12-29 (expansion complete — all 6 maps built, tested and pushed).
 
 ## Mission
 
@@ -20,10 +20,10 @@ Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the brows
 | 4 | Interface: title, campaign select, HUD, tower shop/inspector, manual, settings, pause, results | ✅ done — integrated E2E |
 | 5 | Audio: original procedural score + 35 SFX, volume/mute controls | ✅ done — 23/23 tests, real-Chrome audio QA |
 | 6 | Integration: game loop, hotkeys, save/resume, progression, balance pass | ✅ done — see below |
-| 7 | QA: unit tests, browser E2E, screenshots, layout/accessibility, balance | ✅ done — 72 unit + 6 E2E, 11 screenshots |
+| 7 | QA: unit tests, browser E2E, screenshots, layout/accessibility, balance | ✅ done — 72 unit + 7 E2E, 15 screenshots |
 | 8 | Documentation, screenshots, final commit and push | ✅ done — see git log |
 
-## Expansion — Three More Passes (in progress)
+## Expansion — Three More Passes ✅ COMPLETE
 
 The original 3-map build is complete (stages 0–8 below). On 2026-12-28 the user asked for **3 more maps, added one at a
 time with progress saved after each**. Work is tracked in detail in `docs/EXPANSION_NOTES.md`.
@@ -32,24 +32,42 @@ time with progress saved after each**. Work is tracked in detail in `docs/EXPANS
 | --- | --- | --- | --- |
 | The Drowned Abbey | IV | Drowned — moonlit sea-green | ✅ complete — see git log `map 4` |
 | Cinderforge | V | Ember — ash, basalt and lava | ✅ complete — see git log `map 5` |
-| The Riven Sky | VI | Astral — indigo, starlight and aether | ⬜ next |
+| The Riven Sky | VI | Astral — indigo, starlight and aether | ✅ complete — see git log `map 6` |
 
 Expansion rules: one map per commit + push; update `docs/EXPANSION_NOTES.md`, README, PROGRESS and DEVLOG each time;
 add biome + palette + miniature + labels; run `typecheck`, unit tests, `balance --map=<id>`, E2E and a real browser
 check; keep existing profiles compatible. Campaign now uses a two-page **pass archive** (I–III / IV–VI) so six cards
 fit the existing layout; page switching selects the first pass on that page.
+
+### Expansion final evidence (2026-12-29)
+
+- **Commits:** `889d0bb` (map 4 — The Drowned Abbey + pass archive), `111600f` (map 5 — Cinderforge + centred partial
+  pages), final map 6 commit (`map 6: add The Riven Sky and complete the six-pass campaign`) — all pushed to `main`.
+- **Six maps, six biomes:** glacier (I), twilight (II), eclipse (III), drowned (IV), ember (V), astral (VI). Each has a
+  unique 32×18 route/obstacle layout, new palette + miniature, start gold/lives and enemy HP/speed profile, and its own
+  placement in the unlock chain.
+- **Unlock chain:** Frostgate → Sundered → Hollow Crown → Drowned Abbey → Cinderforge → Riven Sky.
+- **Balance (full `npm run balance`, final):** Wanderer **6/6 wins**; Warden **6/6 wins** (I 20/20, II 20/20, III 18/18,
+  IV 14/20, V 3/26, VI 7/32); Nightmare **0/6 for the reference bot** — clears 19/20 on I–IV (final boss 0–7%) and
+  14/20 on V–VI. Nightmare remains intentionally brutal. Full numbers in `docs/EXPANSION_NOTES.md` and QA report.
+- **Tests:** `npm run typecheck` clean; `npm test` 72/72; `npm run test:e2e` **7/7** (new scenario: archive pages, sealed
+  Deeper Dark, Cinderforge → Riven Sky unlock, both live runs); build + preview smoke; 15 screenshots (new: 11–14).
+- **QA screenshots:** `docs/screenshots/11-campaign-deeper-dark.png`, `12-riven-sky.png`, `13-drowned-abbey.png`,
+  `14-cinderforge.png`; earlier tour recaptured at 1440×900 with the six-pass archive.
+- **Remaining optional work:** human sighted review of the new screenshots, optional Nightmare tuning, hosting/CI.
+
 ## What is in the repository
 
-- **Game:** 3 maps × 20 waves × 3 difficulties; 6 tower families × 3 tiers × 2 masteries; 10 enemy archetypes incl.
+- **Game:** 6 maps × 20 waves × 3 difficulties (3 original + 3 expansion, two archive pages); 6 tower families × 3 tiers × 2 masteries; 10 enemy archetypes incl.
   4 bosses; 3 active abilities; Endless after victory; campaign unlocks; per-map/difficulty records; autosave/resume;
   settings/comfort; fully procedural WebAudio score and SFX.
 - **Source:** `src/game/` pure simulation, `src/render/` Canvas world, `src/ui/` screens + HUD + sigils, `src/audio/`
   WebAudio engine, `src/state/` persistence, `src/App.tsx` integration.
 - **Tests:** `src/game/engine.test.ts` (42), `src/state/storage.test.ts` (7), `src/audio/audio.test.ts` (23), and
-  `tests/game.spec.ts` (6 Playwright end-to-end scenarios).
+  `tests/game.spec.ts` (7 Playwright end-to-end scenarios, incl. the six-pass archive/expansion flow).
 - **Scripts:** `npm run dev|build|preview|typecheck|test|test:e2e|balance|screenshots`.
 - **Docs:** `README.md`, `docs/ARCHITECTURE.md`, `ENGINE_NOTES.md`, `RENDERER_NOTES.md`, `HUD_NOTES.md`,
-  `SCREENS_NOTES.md`, `AUDIO_NOTES.md`, `QA_REPORT.md`, `docs/screenshots/` (11 PNGs, 1440×900), `docs/DEVLOG.md`.
+  `SCREENS_NOTES.md`, `AUDIO_NOTES.md`, `EXPANSION_NOTES.md`, `QA_REPORT.md`, `docs/screenshots/` (15 PNGs,\n  1440×900), `docs/DEVLOG.md`.
 - **Supporting files:** `scripts/balance.ts` (headless auto-player), `scripts/capture.mjs`, `playwright.config.ts`,
   `public/favicon.svg`.
 

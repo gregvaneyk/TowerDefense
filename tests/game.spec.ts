@@ -416,4 +416,75 @@ test.describe('Frostfall — browser end-to-end', () => {
     const afterResetSettings = await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.settings.v1') ?? '{}'));
     expect(afterResetSettings.reducedMotion).toBe(true);
   });
+  test('six-pass archive: sealed deeper dark, unlock chain, Cinderforge → Riven Sky', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: /New Vigil/i }).first().click();
+    await expect(page.getByRole('heading', { name: /Choose Your Vigil/i })).toBeVisible();
+
+    // Two pages of three passes; the Deeper Dark is sealed on a fresh profile.
+    await expect(page.locator('.ff-campaign-page')).toHaveCount(2);
+    await page.getByRole('button', { name: /The Deeper Dark: Passes IV–VI/ }).click();
+    await expect(page.getByRole('button', { name: /Pass IV — The Drowned Abbey/ })).toHaveClass(/ff-campaign-card--locked/);
+    await expect(page.getByRole('button', { name: /Pass V — Cinderforge/ })).toHaveClass(/ff-campaign-card--locked/);
+    await expect(page.getByRole('button', { name: /Pass VI — The Riven Sky/ })).toHaveClass(/ff-campaign-card--locked/);
+    const sealedStart = page.locator('.ff-campaign-start');
+    await expect(sealedStart).toBeDisabled();
+    await expect(sealedStart).toContainText('Pass Sealed');
+    await page.getByRole('button', { name: /The First Watch: Passes I–III/ }).click();
+    await expect(page.getByRole('button', { name: /Pass I — Frostgate Pass/ })).toHaveAttribute('aria-pressed', 'true');
+
+    // Seed a profile with passes I–IV cleared: the campaign should open on the Deeper Dark with Cinderforge selected.
+    await page.evaluate(() => {
+      const progress: any = { version: 1, tutorialSeen: true, hasSeenManual: true, maps: {} };
+      for (const id of ['frostgate', 'sundered', 'hollowcrown', 'drownedabbey']) {
+        progress.maps[id] = { cleared: { warden: true }, bestScore: { warden: 50_000 }, bestWave: 20, endlessBest: 0 };
+      }
+      localStorage.setItem('frostfall.progress.v1', JSON.stringify(progress));
+    });
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Frostfall');
+    await page.getByRole('button', { name: /New Vigil/i }).first().click();
+    await expect(page.getByRole('button', { name: /The Deeper Dark: Passes IV–VI/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: /Pass V — Cinderforge/ })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: /Pass VI — The Riven Sky/ })).toHaveClass(/ff-campaign-card--locked/);
+    // Clicking the sealed sixth pass leaves the valid Cinderforge selection in place.
+    await page.getByRole('button', { name: /Pass VI — The Riven Sky/ }).click();
+    await expect(page.getByRole('button', { name: /Pass V — Cinderforge/ })).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByRole('button', { name: /Begin Vigil/i }).click();
+    await expect(page.locator('.ff-game__board canvas')).toBeVisible();
+    await page.waitForFunction(() => (window as any).__FROSTFALL__?.getState()?.mapId === 'cinderforge');
+    let current = await state(page);
+    expect(current.mapId).toBe('cinderforge');
+    expect(current.gold).toBe(400);
+    expect(current.lives).toBe(26);
+    expect(current.difficulty).toBe('warden');
+    await page.screenshot({ path: 'test-results/game-cinderforge.png' });
+
+    // Winning Cinderforge unlocks The Riven Sky and the campaign lands on it.
+    await finish(page, 'victory');
+    await expect(page.getByRole('dialog')).toContainText(/New pass unsealed — The Riven Sky/i);
+    await page.getByRole('button', { name: /Return to Campaign/i }).click();
+    await expect(page.getByRole('heading', { name: /Choose Your Vigil/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /The Deeper Dark: Passes IV–VI/ })).toHaveAttribute('aria-pressed', 'true');
+    const riven = page.getByRole('button', { name: /Pass VI — The Riven Sky/ });
+    await expect(riven).toHaveAttribute('aria-pressed', 'true');
+    await expect(riven).not.toHaveClass(/ff-campaign-card--locked/);
+    await expect(page.getByRole('button', { name: /Begin Vigil/i })).toBeEnabled();
+
+    await page.getByRole('button', { name: /Begin Vigil/i }).click();
+    await expect(page.locator('.ff-game__board canvas')).toBeVisible();
+    await page.waitForFunction(() => (window as any).__FROSTFALL__?.getState()?.mapId === 'rivensky');
+    current = await state(page);
+    expect(current.mapId).toBe('rivensky');
+    expect(current.gold).toBe(430);
+    expect(current.lives).toBe(32);
+    await page.screenshot({ path: 'test-results/game-rivensky.png' });
+    expect(errors).toEqual([]);
+  });
 });

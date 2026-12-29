@@ -67,3 +67,16 @@ Short, factual notes on each stage. Newest entries at the bottom.
 - Verified: typecheck clean, 72/72 unit, 6/6 E2E, page-2 layouts at 1440×900/1280×720/1024×768, cleared-I–IV profile
   auto-lands on Cinderforge, live run gold 400/lives 26, ember battlefield rendered, zero console/page errors.
 - Committed and pushed (see git log `map 5`). Next: Map VI — The Riven Sky.
+## 2026-12-29 — Expansion: Map VI — The Riven Sky + six-map final QA
+
+- Added `rivensky` (MapId + new `astral` Biome), 81-cell / ~3,888 px observatory route with four bridge groups, new
+  astral render palette + mini palette, labels "Astral"/"Riven sky", start values 430 gold / 32 lives, tests.
+- Balance tuning: initial `1.33/1.06/430/24` gave Wanderer 12/30 and Warden LOSS at Wave 20 (24 lost); raising reserves to
+  32 lives produced Wanderer WIN 22/40, Warden WIN 7/32, Nightmare LOSS at Wave 15 (14 cleared, boss at 26%).
+- Full six-map balance report run: Wanderer 6/6 wins, Warden 6/6 wins, Nightmare 0/6 for reference bot (19/20 on I–IV,
+  14/20 on V–VI). Recorded in EXPANSION_NOTES / QA report / ENGINE_NOTES.
+- Added 7th E2E scenario covering the six-pass archive, sealed Deeper Dark, Cinderforge → Riven Sky unlock and both
+  live runs; all 7 E2E and 72 unit tests pass; typecheck clean; build succeeds.
+- Extended `scripts/capture.mjs` and recaptured 15 screenshots incl. Deeper Dark archive and new maps; updated README
+  gallery/table/features for six maps.
+- Final docs update, cleanup, commit and push (`map 6`). Original build + all three expansion maps complete.

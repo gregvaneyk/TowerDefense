@@ -44,9 +44,17 @@ npm run preview
 
 ![Wave 20 — the Hollow King, mixed mastered towers, active abilities and boss health bar](docs/screenshots/05-boss-battle.png)
 
+![The Deeper Dark archive page — Drowned Abbey, Cinderforge and The Riven Sky](docs/screenshots/11-campaign-deeper-dark.png)
+
+![The Riven Sky — the astral final pass, starlit pools and a long observatory road](docs/screenshots/12-riven-sky.png)
+
+![Cinderforge — lava channels, basalt islands and forge bridges](docs/screenshots/14-cinderforge.png)
+
+![The Drowned Abbey — flooded cloister causeways](docs/screenshots/13-drowned-abbey.png)
+
 ![Victory results — grade seal, statistics, new best and the next pass unsealed](docs/screenshots/08-victory.png)
 
-More screenshots — mastery choice, Field Manual, settings, endless results, unlocked campaign — live in
+More screenshots — mastery choice, Field Manual, settings, endless results, unlocked campaign, all six passes — live in
 [docs/screenshots](docs/screenshots/). A full QA write-up with measured results and known limitations is in
 [docs/QA_REPORT.md](docs/QA_REPORT.md).
 
@@ -54,8 +62,8 @@ More screenshots — mastery choice, Field Manual, settings, endless results, un
 
 ## The game
 
-- **5 handcrafted maps** — Frostgate Pass, The Sundered Reach, The Hollow Crown, The Drowned Abbey, and Cinderforge — each with
-  its own landscape, winding route, difficulty modifiers, and 20-wave campaign.
+- **6 handcrafted maps** — Frostgate Pass, The Sundered Reach, The Hollow Crown, The Drowned Abbey, Cinderforge, and
+  The Riven Sky — each with its own landscape, route, difficulty modifiers, bosses and 20-wave campaign. The campaign's\n  pass archive holds two pages of three: **The First Watch** (I–III) and **The Deeper Dark** (IV–VI).
 - **6 tower families, 3 tiers each, and 2 mastery specialisations** at tier IV — 30 tower configurations:
   - **Ranger's Roost** → *Moonstalker* (boss-killing crits) or *Windrunner* (three-target volleys)
   - **Ember Mortar** → *Dragonfire* (huge burning blasts) or *Siegebreaker* (boss damage + stuns)
@@ -140,6 +148,7 @@ patterns return with endlessly scaling health — and no final dawn.
 | III · The Hollow Crown | Clear The Sundered Reach on any difficulty | A short, dark road with few safe places to stand. Relentless. |
 | IV · The Drowned Abbey | Clear The Hollow Crown on any difficulty | A flooded cloister with a long winding route and eleven water crossings. Harrowing. |
 | V · Cinderforge | Clear The Drowned Abbey on any difficulty | A volcanic foundry of slag channels and lava bridges; faster foes, deep vaults of lives. Merciless. |
+| VI · The Riven Sky | Clear Cinderforge on any difficulty | A starlit observatory over three star-pools and a central chasm; the heaviest foes and fewest refuges. Mythic. |
 
 | Difficulty | Enemy health | Speed | Gold | Lives | Score |
 | --- | --- | --- | --- | --- | --- |
@@ -190,7 +199,7 @@ src/
   game/        Pure, deterministic simulation, data, maps and shared types (no DOM)
     types.ts   Shared contracts
     data.ts    Towers, enemies, waves, abilities, difficulties, helpers
-    maps.ts    handcrafted 32×18 maps, terrain, rounded path sampling (5 at this stage)
+    maps.ts    6 handcrafted 32×18 maps, terrain, rounded path sampling
     engine.ts  stepGame, commands, events, auras, statuses, bosses, progression
   render/      Canvas 2D world renderer: map art, towers, enemies, weather, effects
   ui/          React interface: title/campaign/modals, HUD, sigils, first-watch coach and chronicle

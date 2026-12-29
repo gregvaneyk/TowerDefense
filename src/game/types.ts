@@ -5,7 +5,7 @@
  * unit-tested and even simulated headlessly for balancing.
  */
 
-export type MapId = 'frostgate' | 'sundered' | 'hollowcrown' | 'drownedabbey' | 'cinderforge';
+export type MapId = 'frostgate' | 'sundered' | 'hollowcrown' | 'drownedabbey' | 'cinderforge' | 'rivensky';
 export type DifficultyId = 'wanderer' | 'warden' | 'nightmare';
 export type TowerType = 'ranger' | 'mortar' | 'frost' | 'storm' | 'hex' | 'ward';
 export type EnemyType =
@@ -24,7 +24,7 @@ export type TargetingMode = 'first' | 'last' | 'strong' | 'near';
 export type DamageSchool = 'physical' | 'magic' | 'true';
 export type Phase = 'prep' | 'combat' | 'victory' | 'defeat';
 export type AbilityId = 'nova' | 'starfall' | 'rally';
-export type Biome = 'glacier' | 'twilight' | 'eclipse' | 'drowned' | 'ember';
+export type Biome = 'glacier' | 'twilight' | 'eclipse' | 'drowned' | 'ember' | 'astral';
 export type ToastTone = 'frost' | 'fire' | 'gold' | 'danger' | 'spirit';
 
 export interface Vec2 {

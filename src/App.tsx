@@ -38,18 +38,20 @@ import { NightChronicle } from './ui/chronicle';
 import {
   clearSavedRun,
   defaultProgress,
-  loadProgress,
+  loadAppData,
   loadSavedRun,
-  loadSettings,
   saveProgress,
   saveRun,
   saveSettings,
   recordRun,
   type Progress,
+  type RecoveryNotice,
   type SavedRun,
   type Settings,
 } from './state/storage';
+import { RecoveryBanner } from './ui/recovery-banner';
 import './styles/game.css';
+import './styles/stability.css';
 
 type Screen = 'title' | 'campaign' | 'game';
 type ModalKind = 'manual' | 'settings' | 'pause' | 'results' | null;
@@ -112,11 +114,13 @@ function activePhase(state: GameState): boolean {
 }
 
 export default function App() {
+  const [boot] = useState(() => loadAppData());
   const [screen, setScreen] = useState<Screen>('title');
-  const [progress, setProgress] = useState<Progress>(() => loadProgress());
-  const [settings, setSettings] = useState<Settings>(() => loadSettings());
+  const [progress, setProgress] = useState<Progress>(boot.progress);
+  const [settings, setSettings] = useState<Settings>(boot.settings);
   const [modal, setModal] = useState<ModalKind>(null);
-  const [savedRun, setSavedRun] = useState<SavedRun | null>(() => loadSavedRun());
+  const [savedRun, setSavedRun] = useState<SavedRun | null>(boot.savedRun);
+  const [recoveryNotices, setRecoveryNotices] = useState<RecoveryNotice[]>(boot.recovery);
   const [results, setResults] = useState<RunResult | null>(null);
   const [selectedTowerId, setSelectedTowerId] = useState<number | null>(null);
   const [placementType, setPlacementType] = useState<TowerType | null>(null);
@@ -985,6 +989,9 @@ export default function App() {
 
   return (
     <div className={`ff-app ${settings.reducedMotion ? 'motion-reduced' : ''}`}>
+      {recoveryNotices.length > 0 ? (
+        <RecoveryBanner notices={recoveryNotices} onDismiss={() => setRecoveryNotices([])} />
+      ) : null}
       {showTitle && (
         <TitleScreen
           savedRun={savedRun}

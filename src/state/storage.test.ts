@@ -55,7 +55,7 @@ describe('progress and settings storage', () => {
     expect(defaultSettings().muted).toBe(false);
   });
 
-  it('round-trips settings and progress, clamping bad input', () => {
+  it('round-trips settings and progress, and rejects out-of-range settings without overwriting them', () => {
     saveSettings({ ...defaultSettings(), musicVolume: 35, sfxVolume: 80, muted: true, reducedMotion: true, damageNumbers: false });
     const settings = loadSettings();
     expect(settings).toMatchObject({ musicVolume: 35, sfxVolume: 80, muted: true, reducedMotion: true, damageNumbers: false });
@@ -68,12 +68,14 @@ describe('progress and settings storage', () => {
     expect(loadProgress()).toMatchObject({ tutorialSeen: true, hasSeenManual: true });
     expect(loadProgress().maps.frostgate.bestScore.warden).toBe(1234);
 
-    localStorage.setItem('frostfall.settings.v1', JSON.stringify({ musicVolume: 999, sfxVolume: -4, muted: 'yes' }));
-    const clamped = loadSettings();
-    expect(clamped.musicVolume).toBe(100);
-    expect(clamped.sfxVolume).toBe(0);
-    expect(clamped.muted).toBe(true);
-    expect(clamped.damageNumbers).toBe(true);
+    // Settings are strictly validated now: out-of-range values are not silently clamped.
+    // The fallback is returned for this session and the unreadable original is preserved.
+    const badSettingsRaw = JSON.stringify({ musicVolume: 999, sfxVolume: -4, muted: 'yes' });
+    localStorage.setItem('frostfall.settings.v1', badSettingsRaw);
+    const safe = loadSettings();
+    expect(safe).toEqual(defaultSettings());
+    expect(localStorage.getItem('frostfall.settings.v1')).toBe(badSettingsRaw);
+    expect(JSON.parse(localStorage.getItem('frostfall.recovery.settings.v1') ?? '{}').raw).toBe(badSettingsRaw);
   });
 
   it('survives corrupt JSON without throwing', () => {

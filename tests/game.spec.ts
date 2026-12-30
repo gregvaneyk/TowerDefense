@@ -487,4 +487,62 @@ test.describe('Frostfall — browser end-to-end', () => {
     await page.screenshot({ path: 'test-results/game-rivensky.png' });
     expect(errors).toEqual([]);
   });
+
+  test('corrupt saved run is rejected safely, preserved with recovery feedback, and a fresh run stays playable', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await newGame(page);
+    // Let the autosave write a real run, then corrupt it in the exact way the independent review found:
+    // a syntactically valid saved state with its `abilities` object removed.
+    await page.waitForFunction(() => Boolean(localStorage.getItem('frostfall.run.v1')), null, { timeout: 8000 });
+    const storedRaw = await page.evaluate(() => localStorage.getItem('frostfall.run.v1')!);
+    const parsedStored = JSON.parse(storedRaw);
+    delete parsedStored.state.abilities;
+    const brokenRaw = JSON.stringify(parsedStored);
+    // The running game autosaves on `pagehide`; install a one-shot init script so the corrupt
+    // payload is what the next document actually boots with (same effect as a browser restart).
+    await page.addInitScript((broken: string) => {
+      localStorage.setItem('frostfall.run.v1', broken);
+    }, brokenRaw);
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Frostfall');
+    // No broken Continue button; feedback explains what happened; the original is still in place.
+    await expect(page.getByRole('button', { name: /Continue Vigil/i })).toHaveCount(0);
+    const notice = page.locator('.ff-recovery');
+    await expect(notice).toBeVisible();
+    await expect(notice).toContainText('Some saved data could not be read safely');
+    await expect(notice).toContainText('abilities');
+    await expect(notice).toContainText('preserved as a recovery backup');
+    expect(await page.evaluate(() => localStorage.getItem('frostfall.run.v1'))).toBe(brokenRaw);
+    const storedRecovery = await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.recovery.run.v1') ?? '{}'));
+    expect(storedRecovery.raw).toBe(brokenRaw);
+    expect(storedRecovery.kind).toBe('run');
+
+    // The recovery copy can be downloaded as JSON before dismissing the notice.
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      notice.getByRole('button', { name: /Download recovery/i }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^frostfall-recovery-.*\.json$/);
+    const downloadPath = await download.path();
+    const downloaded = JSON.parse(await import('node:fs/promises').then((fs) => fs.readFile(downloadPath!, 'utf8')));
+    expect(downloaded.format).toBe('frostfall-recovery');
+    expect(downloaded.entries[0].raw).toBe(brokenRaw);
+
+    await notice.getByRole('button', { name: /Dismiss recovery notice/i }).click();
+    await expect(page.locator('.ff-recovery')).toHaveCount(0);
+
+    // Starting a fresh vigil clears the live run key (after preserving the invalid copy) and is fully playable.
+    await page.getByRole('button', { name: /New Vigil/i }).first().click();
+    await page.getByRole('button', { name: /Begin Vigil/i }).click();
+    await expect(page.locator('.ff-game__board canvas')).toBeVisible();
+    await page.waitForFunction(() => Boolean((window as any).__FROSTFALL__?.getState()));
+    expect((await state(page)).phase).toBe('prep');
+    expect(await page.evaluate(() => localStorage.getItem('frostfall.recovery.run.v1') !== null)).toBe(true);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.recovery.run.v1') ?? '{}').raw)).toBe(brokenRaw);
+    expect(errors).toEqual([]);
+  });
 });

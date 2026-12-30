@@ -1,5 +1,11 @@
 import type { DifficultyId, GameState, MapId } from '../game/types';
 import { MAPS, MAP_ORDER } from '../game/maps';
+import {
+  validateProgressData,
+  validateSavedRun,
+  validateSettingsData,
+  type ValidationIssue,
+} from './saveValidation';
 
 export interface Settings {
   musicVolume: number;
@@ -41,6 +47,46 @@ export interface RunRecordResult {
 const PROGRESS_KEY = 'frostfall.progress.v1';
 const SETTINGS_KEY = 'frostfall.settings.v1';
 const RUN_KEY = 'frostfall.run.v1';
+const RECOVERY_KEYS: Record<RecoveryKind, string> = {
+  progress: 'frostfall.recovery.progress.v1',
+  settings: 'frostfall.recovery.settings.v1',
+  run: 'frostfall.recovery.run.v1',
+};
+
+export type RecoveryKind = 'run' | 'progress' | 'settings';
+
+export interface RecoveryNotice {
+  kind: RecoveryKind;
+  summary: string;
+  issues: ValidationIssue[];
+  backupKey: string;
+  capturedAt: number;
+}
+
+export type LoadStatus = 'none' | 'ok' | 'invalid';
+
+export interface LoadResult<T> {
+  status: LoadStatus;
+  value: T;
+  summary?: string;
+  issues?: ValidationIssue[];
+  backupKey?: string;
+}
+
+export interface AppBootData {
+  progress: Progress;
+  settings: Settings;
+  savedRun: SavedRun | null;
+  recovery: RecoveryNotice[];
+}
+
+/** Keys exported for tests, diagnostics and the backup/export tooling. */
+export const STORAGE_KEYS = {
+  progress: PROGRESS_KEY,
+  settings: SETTINGS_KEY,
+  run: RUN_KEY,
+  recovery: RECOVERY_KEYS,
+} as const;
 
 const DIFFICULTY_IDS: DifficultyId[] = ['wanderer', 'warden', 'nightmare'];
 
@@ -75,6 +121,92 @@ function readJson<T>(key: string): T | null {
   }
 }
 
+function readRaw(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function parseRaw(raw: string): { ok: true; value: unknown } | { ok: false; summary: string } {
+  try {
+    return { ok: true, value: JSON.parse(raw) as unknown };
+  } catch {
+    return { ok: false, summary: 'the stored text is not valid JSON' };
+  }
+}
+
+function recoveryInfo(kind: RecoveryKind, summary: string, issues: ValidationIssue[]): RecoveryNotice {
+  return {
+    kind,
+    summary,
+    issues: issues.slice(0, 8),
+    backupKey: RECOVERY_KEYS[kind],
+    capturedAt: Date.now(),
+  };
+}
+
+/**
+ * Keep a copy of unreadable data before it can ever be replaced. We store the original
+ * raw text (not a re-serialised approximation) so it stays recoverable. If a recovery
+ * copy of the same raw payload already exists, it is left untouched.
+ */
+function preserveRecovery(kind: RecoveryKind, raw: string, summary: string, issues: ValidationIssue[]): RecoveryNotice {
+  const backupKey = RECOVERY_KEYS[kind];
+  let capturedAt = Date.now();
+  try {
+    const existing = readJson<{ raw?: unknown; capturedAt?: unknown }>(backupKey);
+    if (existing && existing.raw === raw && typeof existing.capturedAt === 'number') {
+      capturedAt = existing.capturedAt;
+    } else {
+      writeJson(backupKey, {
+        version: 1,
+        kind,
+        capturedAt,
+        summary,
+        issues: issues.slice(0, 8),
+        raw,
+      });
+    }
+  } catch {
+    // LocalStorage unavailable — nothing more we can do, but never throw at boot.
+  }
+  return { ...recoveryInfo(kind, summary, issues), capturedAt };
+}
+
+function invalidateRaw(kind: RecoveryKind, raw: string | null): LoadResult<null> | null {
+  if (raw === null) return null;
+  const parsed = parseRaw(raw);
+  let summary: string;
+  let issues: ValidationIssue[];
+  if (!parsed.ok) {
+    summary = parsed.summary;
+    issues = [{ path: kind, message: parsed.summary }];
+  } else {
+    const result =
+      kind === 'run'
+        ? validateSavedRun(parsed.value)
+        : kind === 'progress'
+          ? validateProgressData(parsed.value)
+          : validateSettingsData(parsed.value);
+    if (result.ok) return null;
+    summary = result.summary;
+    issues = result.issues;
+  }
+  const notice = preserveRecovery(kind, raw, summary, issues);
+  return { status: 'invalid', value: null, summary, issues, backupKey: notice.backupKey };
+}
+
+/** Before overwriting/clearing a key, preserve it if the current content is unreadable. */
+function protectExisting(kind: RecoveryKind): void {
+  const key = kind === 'run' ? RUN_KEY : kind === 'progress' ? PROGRESS_KEY : SETTINGS_KEY;
+  const raw = readRaw(key);
+  if (raw === null) return;
+  const invalid = invalidateRaw(kind, raw);
+  void invalid;
+}
+
 function writeJson(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -83,74 +215,118 @@ function writeJson(key: string, value: unknown): void {
   }
 }
 
-function clampVolume(value: unknown, fallback: number): number {
-  const n = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-  return Math.max(0, Math.min(100, Math.round(n)));
+export function loadProgress(): Progress {
+  return loadProgressResult().value;
 }
 
-export function loadProgress(): Progress {
+/** Strictly validate progress; invalid data is preserved as a recovery backup. */
+export function loadProgressResult(): LoadResult<Progress> {
   const fallback = defaultProgress();
-  const raw = readJson<Partial<Progress>>(PROGRESS_KEY);
-  if (!raw || raw.version !== 1) return fallback;
-  const maps = {} as Record<MapId, MapProgress>;
-  for (const id of MAP_ORDER) {
-    const src = raw.maps?.[id];
-    const dst = makeMapProgress();
-    if (src) {
-      for (const d of DIFFICULTY_IDS) {
-        if (src.cleared?.[d]) dst.cleared[d] = true;
-        const score = src.bestScore?.[d];
-        if (typeof score === 'number' && Number.isFinite(score) && score > 0) dst.bestScore[d] = Math.round(score);
-      }
-      if (typeof src.bestWave === 'number' && Number.isFinite(src.bestWave)) {
-        dst.bestWave = Math.max(0, Math.min(999, Math.floor(src.bestWave)));
-      }
-      if (typeof src.endlessBest === 'number' && Number.isFinite(src.endlessBest)) {
-        dst.endlessBest = Math.max(0, Math.floor(src.endlessBest));
-      }
-    }
-    maps[id] = dst;
+  const raw = readRaw(PROGRESS_KEY);
+  if (raw === null) return { status: 'none', value: fallback };
+  const parsed = parseRaw(raw);
+  if (!parsed.ok) {
+    const notice = preserveRecovery('progress', raw, parsed.summary, [{ path: 'progress', message: parsed.summary }]);
+    return { status: 'invalid', value: fallback, summary: parsed.summary, issues: notice.issues, backupKey: notice.backupKey };
   }
-  return {
-    version: 1,
-    maps,
-    tutorialSeen: Boolean(raw.tutorialSeen),
-    hasSeenManual: Boolean(raw.hasSeenManual),
-  };
+  const result = validateProgressData(parsed.value);
+  if (!result.ok) {
+    const notice = preserveRecovery('progress', raw, result.summary, result.issues);
+    return { status: 'invalid', value: fallback, summary: result.summary, issues: result.issues, backupKey: notice.backupKey };
+  }
+  return { status: 'ok', value: result.value };
 }
 
 export function saveProgress(progress: Progress): void {
+  protectExisting('progress');
   writeJson(PROGRESS_KEY, progress);
 }
 
 export function loadSettings(): Settings {
+  return loadSettingsResult().value;
+}
+
+/** Strictly validate settings; invalid data is preserved as a recovery backup. */
+export function loadSettingsResult(): LoadResult<Settings> {
   const fallback = defaultSettings();
-  const raw = readJson<Partial<Settings>>(SETTINGS_KEY);
-  if (!raw) return fallback;
-  return {
-    musicVolume: clampVolume(raw.musicVolume, fallback.musicVolume),
-    sfxVolume: clampVolume(raw.sfxVolume, fallback.sfxVolume),
-    muted: Boolean(raw.muted),
-    reducedMotion: Boolean(raw.reducedMotion),
-    damageNumbers: raw.damageNumbers !== false,
-    screenShake: raw.screenShake !== false,
-  };
+  const raw = readRaw(SETTINGS_KEY);
+  if (raw === null) return { status: 'none', value: fallback };
+  const parsed = parseRaw(raw);
+  if (!parsed.ok) {
+    const notice = preserveRecovery('settings', raw, parsed.summary, [{ path: 'settings', message: parsed.summary }]);
+    return { status: 'invalid', value: fallback, summary: parsed.summary, issues: notice.issues, backupKey: notice.backupKey };
+  }
+  const result = validateSettingsData(parsed.value);
+  if (!result.ok) {
+    const notice = preserveRecovery('settings', raw, result.summary, result.issues);
+    return { status: 'invalid', value: fallback, summary: result.summary, issues: result.issues, backupKey: notice.backupKey };
+  }
+  return { status: 'ok', value: result.value };
 }
 
 export function saveSettings(settings: Settings): void {
+  protectExisting('settings');
   writeJson(SETTINGS_KEY, settings);
 }
 
 export function loadSavedRun(): SavedRun | null {
-  const raw = readJson<SavedRun>(RUN_KEY);
-  if (!raw || raw.version !== 1 || !raw.state) return null;
-  const st = raw.state;
-  if (st.version !== 1) return null;
-  if (!MAPS[st.mapId]) return null;
-  if (!DIFFICULTY_IDS.includes(st.difficulty)) return null;
-  if (st.phase !== 'prep' && st.phase !== 'combat') return null;
-  if (!Array.isArray(st.towers) || !Array.isArray(st.enemies)) return null;
-  return raw;
+  return loadSavedRunResult().value;
+}
+
+/**
+ * Validate a saved run completely before it can reach the engine. Invalid data is kept
+ * untouched in its original key and copied to a recovery key; `null` means "nothing to
+ * resume", never "the data was deleted".
+ */
+export function loadSavedRunResult(): LoadResult<SavedRun | null> {
+  const raw = readRaw(RUN_KEY);
+  if (raw === null) return { status: 'none', value: null };
+  const parsed = parseRaw(raw);
+  if (!parsed.ok) {
+    const notice = preserveRecovery('run', raw, parsed.summary, [{ path: 'savedRun', message: parsed.summary }]);
+    return { status: 'invalid', value: null, summary: parsed.summary, issues: notice.issues, backupKey: notice.backupKey };
+  }
+  const result = validateSavedRun(parsed.value);
+  if (!result.ok) {
+    const notice = preserveRecovery('run', raw, result.summary, result.issues);
+    return { status: 'invalid', value: null, summary: result.summary, issues: result.issues, backupKey: notice.backupKey };
+  }
+  return { status: 'ok', value: result.value };
+}
+
+/** Load everything the app needs at boot, including human-readable recovery notices. */
+export function loadAppData(): AppBootData {
+  const progress = loadProgressResult();
+  const settings = loadSettingsResult();
+  const run = loadSavedRunResult();
+  const recovery: RecoveryNotice[] = [];
+  const collect = (kind: RecoveryKind, result: LoadResult<unknown>) => {
+    if (result.status === 'invalid' && result.summary) {
+      recovery.push(recoveryInfo(kind, result.summary, result.issues ?? []));
+    }
+  };
+  collect('progress', progress);
+  collect('settings', settings);
+  collect('run', run);
+  return { progress: progress.value, settings: settings.value, savedRun: run.value, recovery };
+}
+
+/** Raw original of the most recent recovery backup for a category, if any. */
+export function getRecoveryBackup(kind: RecoveryKind): string | null {
+  try {
+    const entry = readJson<{ raw?: unknown }>(RECOVERY_KEYS[kind]);
+    return typeof entry?.raw === 'string' ? entry.raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearRecoveryBackup(kind: RecoveryKind): void {
+  try {
+    localStorage.removeItem(RECOVERY_KEYS[kind]);
+  } catch {
+    // ignore
+  }
 }
 
 export function saveRun(state: GameState): void {
@@ -158,12 +334,14 @@ export function saveRun(state: GameState): void {
     clearSavedRun();
     return;
   }
+  protectExisting('run');
   // Do not persist transient queued events.
   const clean: GameState = { ...state, events: [] };
   writeJson(RUN_KEY, { version: 1, state: clean, savedAt: Date.now() } satisfies SavedRun);
 }
 
 export function clearSavedRun(): void {
+  protectExisting('run');
   try {
     localStorage.removeItem(RUN_KEY);
   } catch {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import {
   ABILITIES,
   DIFFICULTIES,
@@ -24,8 +24,6 @@ import type {
 } from './game/types';
 import { audio } from './audio';
 import type { GameCanvasHandle } from './render';
-import { GameCanvas } from './render';
-import { AbilityDock, BossBar, GameSidebar, ToastStack, TopBar, WaveBanner } from './ui/hud';
 import {
   CampaignScreen,
   ManualModal,
@@ -53,6 +51,17 @@ import {
 import { RecoveryBanner } from './ui/recovery-banner';
 import './styles/game.css';
 import './styles/stability.css';
+
+// Gameplay-only UI is loaded on demand, so the title/campaign screen does not pay for the
+// canvas renderer, bespoke sigils or HUD styles up front. Vite emits separate chunks and CSS.
+const GameCanvas = lazy(() => import('./render/GameCanvas').then((module) => ({ default: module.GameCanvas })));
+const loadHud = () => import('./ui/hud');
+const TopBar = lazy(() => loadHud().then((module) => ({ default: module.TopBar })));
+const GameSidebar = lazy(() => loadHud().then((module) => ({ default: module.GameSidebar })));
+const AbilityDock = lazy(() => loadHud().then((module) => ({ default: module.AbilityDock })));
+const BossBar = lazy(() => loadHud().then((module) => ({ default: module.BossBar })));
+const ToastStack = lazy(() => loadHud().then((module) => ({ default: module.ToastStack })));
+const WaveBanner = lazy(() => loadHud().then((module) => ({ default: module.WaveBanner })));
 
 type Screen = 'title' | 'campaign' | 'game';
 type ModalKind = 'manual' | 'settings' | 'pause' | 'results' | null;
@@ -1027,6 +1036,14 @@ export default function App() {
       )}
 
       {showGame && (
+        <Suspense
+          fallback={
+            <div className="ff-boot" role="status" aria-live="polite">
+              <div className="ff-boot__sigil" aria-hidden="true" />
+              Lighting the braziers…
+            </div>
+          }
+        >
         <div className="ff-game">
           <TopBar
             state={st}
@@ -1111,6 +1128,7 @@ export default function App() {
             </aside>
           </main>
         </div>
+        </Suspense>
       )}
 
       {modal === 'manual' && (

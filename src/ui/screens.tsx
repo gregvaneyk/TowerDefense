@@ -25,6 +25,7 @@ import {
   ChevronRight,
   Coins,
   Crown,
+  Download,
   Flag,
   Heart,
   Lock,
@@ -46,6 +47,7 @@ import {
   Swords,
   Trash2,
   Trophy,
+  Upload,
   Volume2,
   VolumeX,
   Wind,
@@ -1241,6 +1243,12 @@ export interface SettingsModalProps {
   onClose: () => void;
   /** Called after the warden confirms the in-modal reset prompt. */
   onResetProgress?: () => void;
+  /** Download a JSON backup of progress, settings and the saved run. */
+  onExportData?: () => void;
+  /** Receives the chosen backup file; the lead validates it and asks for confirmation. */
+  onImportData?: (file: File) => void;
+  /** Optional inline feedback after an export or a rejected import. */
+  backupNotice?: { tone: 'success' | 'danger'; message: string } | null;
   reducedMotion?: boolean;
 }
 
@@ -1278,7 +1286,16 @@ function ToggleRow({
   );
 }
 
-export function SettingsModal({ settings, onChange, onClose, onResetProgress, reducedMotion }: SettingsModalProps) {
+export function SettingsModal({
+  settings,
+  onChange,
+  onClose,
+  onResetProgress,
+  onExportData,
+  onImportData,
+  backupNotice,
+  reducedMotion,
+}: SettingsModalProps) {
   const base = useId();
   const titleId = `${base}-title`;
   const introId = `${base}-intro`;
@@ -1286,8 +1303,10 @@ export function SettingsModal({ settings, onChange, onClose, onResetProgress, re
   const sfxId = `${base}-sfx`;
   const soundHeadingId = `${base}-sound`;
   const comfortHeadingId = `${base}-comfort`;
+  const backupHeadingId = `${base}-backup`;
   const recordsHeadingId = `${base}-records`;
   const [confirmReset, setConfirmReset] = useState(false);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const rangeStyle = (value: number): CSSProperties =>
     ({ '--ff-range-fill': `${Math.max(0, Math.min(100, value))}%` }) as CSSProperties;
@@ -1419,6 +1438,64 @@ export function SettingsModal({ settings, onChange, onClose, onResetProgress, re
                 onChange={(next) => onChange({ screenShake: next })}
               />
             </div>
+          </section>
+
+          <section className="ff-settings-section" aria-labelledby={backupHeadingId}>
+            <h3 id={backupHeadingId} className="ff-settings-section-title">
+              <span>Backup &amp; transfer</span>
+              <span className="ff-settings-section-rule" aria-hidden="true" />
+            </h3>
+            <div className="ff-settings-backup">
+              <span className="ff-settings-reset-icon" aria-hidden="true">
+                <Download size={18} />
+              </span>
+              <div className="ff-settings-backup-text">
+                <p className="ff-settings-toggle-title">Save data</p>
+                <p className="ff-settings-toggle-desc">
+                  Export campaign records, settings and the saved vigil as a JSON backup, or restore one on another
+                  device. Importing always asks for confirmation and keeps an automatic pre-import copy first.
+                </p>
+              </div>
+              <div className="ff-settings-backup-actions">
+                <button
+                  type="button"
+                  className="ff-modal-btn ff-settings-backup-btn"
+                  onClick={onExportData}
+                  disabled={!onExportData}
+                >
+                  <Download size={13} aria-hidden="true" /> Export backup
+                </button>
+                <button
+                  type="button"
+                  className="ff-modal-btn ff-settings-backup-btn"
+                  onClick={() => importInputRef.current?.click()}
+                  disabled={!onImportData}
+                >
+                  <Upload size={13} aria-hidden="true" /> Import backup…
+                </button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="ff-settings-backup-file"
+                  tabIndex={-1}
+                  aria-label="Choose a Frostfall backup file"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) onImportData?.(file);
+                    event.currentTarget.value = '';
+                  }}
+                />
+              </div>
+            </div>
+            {backupNotice ? (
+              <p
+                className={cx('ff-settings-backup-note', backupNotice.tone === 'danger' && 'is-danger')}
+                role={backupNotice.tone === 'danger' ? 'alert' : 'status'}
+              >
+                {backupNotice.message}
+              </p>
+            ) : null}
           </section>
 
           <section className="ff-settings-section" aria-labelledby={recordsHeadingId}>

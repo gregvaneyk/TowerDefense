@@ -39,6 +39,7 @@ import {
   defaultProgress,
   loadAppData,
   loadSavedRun,
+  loadSavedRunResult,
   saveProgress,
   saveRun,
   saveSettings,
@@ -49,6 +50,15 @@ import {
   type Settings,
 } from './state/storage';
 import { RecoveryBanner } from './ui/recovery-banner';
+import { ImportConfirmDialog, ImportSuccessBanner } from './ui/save-transfer';
+import {
+  applyBackup,
+  parseBackup,
+  serializeBackup,
+  summarizeBackup,
+  type BackupSummary,
+  type FrostfallBackup,
+} from './state/backup';
 import './styles/game.css';
 import './styles/stability.css';
 
@@ -136,6 +146,20 @@ export default function App() {
   const [modal, setModal] = useState<ModalKind>(null);
   const [savedRun, setSavedRun] = useState<SavedRun | null>(boot.savedRun);
   const [recoveryNotices, setRecoveryNotices] = useState<RecoveryNotice[]>(boot.recovery);
+  const [pendingImport, setPendingImport] = useState<{ backup: FrostfallBackup; summary: BackupSummary } | null>(null);
+  const [backupNotice, setBackupNotice] = useState<{ tone: 'success' | 'danger'; message: string } | null>(null);
+  const [importNotice, setImportNotice] = useState<string | null>(() => {
+    try {
+      const message = sessionStorage.getItem('frostfall.importNotice.v1');
+      if (message) {
+        sessionStorage.removeItem('frostfall.importNotice.v1');
+        return message;
+      }
+    } catch {
+      // sessionStorage unavailable — the success banner is optional.
+    }
+    return null;
+  });
   const [results, setResults] = useState<RunResult | null>(null);
   const [selectedTowerId, setSelectedTowerId] = useState<number | null>(null);
   const [placementType, setPlacementType] = useState<TowerType | null>(null);
@@ -657,6 +681,7 @@ export default function App() {
 
   const openSettings = useCallback(() => {
     modalReturnRef.current = modal === 'pause' ? 'pause' : modal === 'manual' || modal === 'settings' ? modalReturnRef.current : null;
+    setBackupNotice(null);
     setModal('settings');
   }, [modal]);
 
@@ -674,8 +699,90 @@ export default function App() {
 
   const openSettingsFromTop = useCallback(() => {
     modalReturnRef.current = null;
+    setBackupNotice(null);
     setModal('settings');
   }, []);
+
+  // ---------------------------------------------------------------------------
+  // Save-data export / import (local file, fully validated; confirmation before replace)
+  // ---------------------------------------------------------------------------
+  const handleExportData = useCallback(() => {
+    try {
+      const current = stateRef.current;
+      if (current && runActiveRef.current && activePhase(current)) saveRun(current);
+      const saved = loadSavedRunResult().value;
+      const json = serializeBackup(progressRef.current, settings, saved);
+      const stamp = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `frostfall-backup-${stamp}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setBackupNotice({
+        tone: 'success',
+        message: `Backup downloaded (frostfall-backup-${stamp}.json). It contains your campaign records, settings and current saved vigil. Keep it private if you share this device.`,
+      });
+    } catch {
+      setBackupNotice({ tone: 'danger', message: 'The backup could not be created or downloaded. Nothing was changed.' });
+    }
+  }, [settings]);
+
+  const handleImportFile = useCallback(async (file: File) => {
+    setBackupNotice(null);
+    if (file.size > 5_000_000) {
+      setBackupNotice({ tone: 'danger', message: 'That file is too large to be a Frostfall backup. Nothing was changed.' });
+      return;
+    }
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setBackupNotice({ tone: 'danger', message: 'The selected file could not be read. Nothing was changed.' });
+      return;
+    }
+    const parsed = parseBackup(text);
+    if (!parsed.ok) {
+      setBackupNotice({
+        tone: 'danger',
+        message: `Import failed: ${parsed.summary}. Nothing was changed — your current data is untouched.`,
+      });
+      return;
+    }
+    setPendingImport({ backup: parsed.value, summary: summarizeBackup(parsed.value) });
+  }, []);
+
+  const cancelImport = useCallback(() => {
+    setPendingImport(null);
+  }, []);
+
+  const confirmImport = useCallback(() => {
+    if (!pendingImport) return;
+    const result = applyBackup(pendingImport.backup);
+    if (!result.ok) {
+      setPendingImport(null);
+      setBackupNotice({
+        tone: 'danger',
+        message: `Import failed: ${result.error ?? 'the backup could not be applied'}. Nothing was changed.`,
+      });
+      return;
+    }
+    try {
+      sessionStorage.setItem(
+        'frostfall.importNotice.v1',
+        result.preImportBackupSaved
+          ? 'Backup imported. Campaign records, settings and saved vigil were replaced; an automatic copy of your previous local data was kept.'
+          : 'Backup imported. Campaign records, settings and saved vigil were replaced.',
+      );
+    } catch {
+      // The import still succeeded; only the transient success notice is skipped.
+    }
+    setPendingImport(null);
+    window.location.reload();
+  }, [pendingImport]);
 
   const confirmReset = useCallback(() => {
     const fresh = defaultProgress();
@@ -1010,6 +1117,7 @@ export default function App() {
       {recoveryNotices.length > 0 ? (
         <RecoveryBanner notices={recoveryNotices} onDismiss={() => setRecoveryNotices([])} />
       ) : null}
+      {importNotice ? <ImportSuccessBanner message={importNotice} onDismiss={() => setImportNotice(null)} /> : null}
       {showTitle && (
         <TitleScreen
           savedRun={savedRun}
@@ -1146,6 +1254,11 @@ export default function App() {
           onChange={updateSettings}
           onClose={closeTransientModal}
           onResetProgress={confirmReset}
+          onExportData={handleExportData}
+          onImportData={(file) => {
+            void handleImportFile(file);
+          }}
+          backupNotice={backupNotice}
           reducedMotion={settings.reducedMotion}
         />
       )}
@@ -1189,6 +1302,15 @@ export default function App() {
           onCampaign={campaignAfterResults}
         />
       )}
+
+      {pendingImport ? (
+        <ImportConfirmDialog
+          backup={pendingImport.backup}
+          summary={pendingImport.summary}
+          onConfirm={confirmImport}
+          onCancel={cancelImport}
+        />
+      ) : null}
     </div>
   );
 }

@@ -545,4 +545,102 @@ test.describe('Frostfall — browser end-to-end', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.recovery.run.v1') ?? '{}').raw)).toBe(brokenRaw);
     expect(errors).toEqual([]);
   });
+
+  test('backup export/import: validation, cancel and confirmation, pre-import backup, restored campaign', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    await newGame(page);
+    await page.evaluate(() => {
+      (window as any).__FROSTFALL__.getState().stats.score = 5432;
+    });
+    await finish(page, 'victory');
+    await expect(page.getByRole('dialog')).toContainText(/The Gate Holds/i);
+    await page.getByRole('button', { name: /Return to Campaign/i }).click();
+    await expect(page.getByRole('heading', { name: /Choose Your Vigil/i })).toBeVisible();
+
+    // Export from Settings (available on the campaign screen).
+    await page.getByRole('button', { name: /^Settings$/i }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Backup & transfer');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      dialog.getByRole('button', { name: /Export backup/i }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^frostfall-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    const backupPath = await download.path();
+    const backupText = await import('node:fs/promises').then((fs) => fs.readFile(backupPath!, 'utf8'));
+    const backupJson = JSON.parse(backupText);
+    expect(backupJson.format).toBe('frostfall-backup');
+    expect(backupJson.version).toBe(1);
+    expect(backupJson.progress.maps.frostgate.cleared.warden).toBe(true);
+    expect(backupJson.settings).toBeTruthy();
+    expect(backupJson.savedRun).toBeNull(); // no active run while on the campaign screen
+    await expect(dialog.locator('.ff-settings-backup-note')).toContainText(/Backup downloaded/i);
+
+    // Wipe progress to prove import really restores it.
+    await dialog.getByRole('button', { name: /Reset progress/i }).click();
+    const resetConfirm = page.locator('.ff-modal-backdrop--confirm');
+    await resetConfirm.getByRole('button', { name: /Erase everything/i }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Frostfall');
+
+    // Import invalid JSON first: clear error, no dialog, current data untouched.
+    await page.getByRole('button', { name: /Settings/i }).first().click();
+    const settings = page.locator('[role="dialog"]');
+    await settings.locator('input[type="file"]').setInputFiles({
+      name: 'not-a-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"format":"something-else","version":1}'),
+    });
+    await expect(settings.getByRole('alert')).toContainText(/Import failed/i);
+    await expect(settings.getByRole('alert')).toContainText(/Nothing was changed/i);
+    await expect(page.locator('.ff-import-dialog')).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('frostfall.progress.v1'))).toContain('"cleared":{}');
+
+    // Valid import asks for confirmation; Cancel changes nothing.
+    await settings.locator('input[type="file"]').setInputFiles({
+      name: 'frostfall-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(backupText),
+    });
+    const confirmImport = page.locator('.ff-import-dialog');
+    await expect(confirmImport).toBeVisible();
+    await expect(confirmImport).toContainText('Replace your local data?');
+    await expect(confirmImport).toContainText('1 / 6');
+    await expect(confirmImport).toContainText('Frostgate Pass');
+    await expect(confirmImport).toContainText('automatic copy of your current local data');
+    // Cancel is focused by default and leaves everything alone.
+    await expect(confirmImport.getByRole('button', { name: /Cancel — keep my data/i })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.ff-import-dialog')).toHaveCount(0);
+    await expect(page.locator('[role="dialog"]')).toBeVisible(); // Settings remains open
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.progress.v1') ?? '{}').maps.frostgate.cleared)).toEqual({});
+
+    // Valid import confirmed: replaces data, reloads, shows success and keeps a pre-import copy.
+    await settings.locator('input[type="file"]').setInputFiles({
+      name: 'frostfall-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(backupText),
+    });
+    await page.locator('.ff-import-dialog').getByRole('button', { name: /Replace my data with this backup/i }).click();
+    await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Frostfall');
+    await expect(page.locator('.ff-import-success')).toContainText(/Backup imported/i);
+    await expect(page.locator('.ff-import-success')).toContainText(/automatic copy of your previous local data was kept/i);
+    await page.locator('.ff-import-success').getByRole('button').click();
+    await expect(page.locator('.ff-import-success')).toHaveCount(0);
+
+    const preImport = await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.preImportBackup.v1') ?? '{}'));
+    expect(preImport.version).toBe(1);
+    expect(preImport.raw['frostfall.progress.v1']).toBeTruthy();
+    const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.progress.v1') ?? '{}'));
+    expect(restored.maps.frostgate.cleared.warden).toBe(true);
+    expect(restored.maps.frostgate.bestScore.warden).toBe(5432);
+    await expect(page.getByText(/Passes held/i)).toContainText('1 / 6');
+    await page.getByRole('button', { name: /New Vigil/i }).first().click();
+    await expect(page.getByRole('button', { name: /Pass II — The Sundered Reach/ })).toBeEnabled();
+    expect(errors).toEqual([]);
+  });
 });

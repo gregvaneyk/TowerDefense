@@ -153,3 +153,293 @@
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+/* ---- Settings: backup & transfer ---- */
+.ff-settings-backup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 13px;
+  border: 1px solid rgba(148, 192, 233, 0.16);
+  border-radius: 8px;
+  background: rgba(6, 13, 24, 0.48);
+}
+
+.ff-settings-backup-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ff-settings-backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ff-settings-backup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ff-settings-backup-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ff-settings-backup-note {
+  margin: 9px 2px 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(111, 227, 177, 0.32);
+  background: rgba(55, 193, 139, 0.08);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--jade-300);
+}
+
+.ff-settings-backup-note.is-danger {
+  border-color: rgba(255, 122, 122, 0.38);
+  background: rgba(255, 122, 122, 0.08);
+  color: var(--danger-300);
+}
+
+/* ---- Import confirmation (above Settings/Pause) ---- */
+.ff-import-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 5, 11, 0.8);
+  backdrop-filter: blur(10px);
+  animation: ff-fade-in 200ms var(--ease-out) both;
+}
+
+.ff-import-dialog {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px 28px 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(244, 201, 120, 0.34);
+  background:
+    radial-gradient(460px 200px at 12% 0%, rgba(244, 201, 120, 0.14), transparent 72%),
+    linear-gradient(165deg, #132236 0%, #0a1423 58%, #070d18 100%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  animation: ff-rise-in 280ms var(--ease-out) both;
+}
+
+.ff-import-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  color: var(--gold-300);
+  border: 1px solid rgba(244, 201, 120, 0.34);
+  background: radial-gradient(circle at 50% 30%, rgba(244, 201, 120, 0.2), rgba(10, 15, 25, 0.7));
+}
+
+.ff-import-eyebrow {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.ff-import-title {
+  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: clamp(23px, 2.7vw, 29px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-1);
+}
+
+.ff-import-lede {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.ff-import-lede strong {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.ff-import-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  margin: 15px 0 0;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 192, 233, 0.15);
+  background: rgba(4, 10, 19, 0.5);
+}
+
+.ff-import-facts div {
+  min-width: 0;
+}
+
+.ff-import-facts dt {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.ff-import-facts dd {
+  margin: 3px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.ff-import-facts dd small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.ff-import-safe {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+.ff-import-safe svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold-300);
+}
+
+.ff-import-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 19px;
+}
+
+.ff-import-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition: transform 150ms var(--ease-out), background 150ms, border-color 150ms;
+}
+
+.ff-import-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ff-import-btn--ghost {
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ff-import-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ff-import-btn--confirm {
+  color: #1c1307;
+  border: 1px solid rgba(255, 227, 173, 0.55);
+  background: linear-gradient(180deg, var(--gold-300), var(--gold-500));
+  box-shadow: 0 8px 22px rgba(244, 201, 120, 0.2);
+}
+
+.ff-import-btn--confirm:hover {
+  background: linear-gradient(180deg, #ffe9bf, #f0b85f);
+}
+
+/* ---- Import success notice after reload ---- */
+.ff-import-success {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: calc(100vw - 28px);
+  padding: 10px 10px 10px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(111, 227, 177, 0.38);
+  background: linear-gradient(170deg, rgba(16, 32, 35, 0.98), rgba(7, 16, 22, 0.98));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  color: var(--jade-300);
+  font-size: 12px;
+  line-height: 1.4;
+  animation: ff-fade-in 240ms var(--ease-out) both;
+}
+
+.ff-import-success__icon {
+  display: inline-flex;
+  color: var(--jade-400);
+}
+
+.ff-import-success__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--jade-300);
+  opacity: 0.8;
+}
+
+.ff-import-success__close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+@media (max-width: 560px) {
+  .ff-import-dialog {
+    padding: 22px 18px 18px;
+  }
+
+  .ff-import-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .ff-import-actions {
+    flex-direction: column-reverse;
+  }
+
+  .ff-import-btn {
+    width: 100%;
+  }
+}

@@ -9,6 +9,7 @@ import {
   getWaveDef,
 } from './game/data';
 import * as engine from './game/engine';
+import { MAX_FRAME_STEPS, SIMULATION_STEP } from './game/simulation';
 import type {
   AbilityId,
   DifficultyId,
@@ -81,7 +82,6 @@ interface Toast {
   tone?: ToastTone;
 }
 
-const STEP = 1 / 60;
 const SPEEDS: Record<Speed, number> = { 1: 1, 2: 2, 3: 3 };
 /**
  * Diagnostic bridge for browser QA and local development. Vite replaces `import.meta.env.DEV`
@@ -564,12 +564,12 @@ export default function App() {
 
       acc += rawDt * SPEEDS[speedRef.current];
       let steps = 0;
-      while (acc >= STEP && steps < 12) {
-        engine.stepGame(current, STEP);
-        acc -= STEP;
+      while (acc >= SIMULATION_STEP && steps < MAX_FRAME_STEPS) {
+        engine.stepGame(current, SIMULATION_STEP);
+        acc -= SIMULATION_STEP;
         steps += 1;
       }
-      if (steps >= 12) acc = 0;
+      if (steps >= MAX_FRAME_STEPS) acc = 0;
 
       const events = engine.drainEvents(current);
       if (events.length > 0) {

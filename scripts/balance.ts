@@ -29,6 +29,7 @@ import {
   upgradeTower,
 } from '../src/game/engine';
 import { samplePath } from '../src/game/maps';
+import { SIMULATION_HZ, SIMULATION_STEP } from '../src/game/simulation';
 import type { DifficultyId, GameState, MapDef, MasteryId, TowerType } from '../src/game/types';
 const BUILD_CYCLE: TowerType[] = ['ranger', 'mortar', 'frost', 'storm', 'hex', 'ranger', 'ward', 'ranger', 'mortar', 'frost', 'storm', 'hex', 'ranger', 'ranger', 'ward'];
 const MASTERY: Record<TowerType, MasteryId> = {
@@ -39,6 +40,12 @@ const MASTERY: Record<TowerType, MasteryId> = {
   hex: 'b',
   ward: 'a',
 };
+
+/**
+ * Reference step used by `simulate()`: the shared 60 Hz game step by default. Only the
+ * explicit `--hz=<n>` sensitivity mode changes it for the current process.
+ */
+let referenceStep = SIMULATION_STEP;
 interface Spot {
   cx: number;
   cy: number;
@@ -154,7 +161,8 @@ function simulate(mapId: MapDef['id'], difficulty: DifficultyId): RunResult {
   const map = MAPS[mapId];
   const spots = coverageSpots(map);
   let buildIndex = 0;
-  const DT = 1 / 30;
+  // Runs at the same fixed timestep as the browser game (60 Hz by default).
+  const DT = referenceStep;
   let actionClock = 0;
   let started = false;
   const maxTime = 60 * 70;
@@ -214,6 +222,17 @@ function simulate(mapId: MapDef['id'], difficulty: DifficultyId): RunResult {
 function main(): void {
   const onlyFast = process.argv.includes('--fast');
   const diffs = onlyFast ? DIFFICULTY_ORDER : DIFFICULTY_ORDER;
+  const hzArg = process.argv.find((arg) => arg.startsWith('--hz='))?.split('=')[1];
+  const hz = hzArg ? Number(hzArg) : SIMULATION_HZ;
+  if (!Number.isFinite(hz) || hz <= 0 || hz > 240) {
+    console.error('Invalid --hz value (expected 1..240).');
+    process.exitCode = 1;
+    return;
+  }
+  if (hz !== SIMULATION_HZ) {
+    console.log(`Sensitivity mode: running reference bot at ${hz} Hz (game runs at ${SIMULATION_HZ} Hz).`);
+  }
+  referenceStep = 1 / hz;
   const mapArg = process.argv.find((arg) => arg.startsWith('--map='))?.split('=')[1];
   const maps = mapArg ? MAP_ORDER.filter((id) => id === mapArg) : MAP_ORDER;
   if (mapArg && maps.length === 0) {

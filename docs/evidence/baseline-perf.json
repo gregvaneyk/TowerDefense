@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-30T17:44:50.297Z",
+  "url": "http://127.0.0.1:4174/",
+  "viewport": "1440x900",
+  "titleReadyMs": 273,
+  "campaignReadyMs": 321,
+  "gameReadyMs": 1133,
+  "nav": {
+    "domContentLoadedMs": 212,
+    "loadMs": 212,
+    "fcpMs": null,
+    "resources": 4,
+    "transferBytes": 1125873,
+    "decodedBytes": 1124673,
+    "byType": {
+      "script": {
+        "count": 1,
+        "transfer": 852344,
+        "decoded": 852044
+      },
+      "link": {
+        "count": 1,
+        "transfer": 258168,
+        "decoded": 257868
+      },
+      "css": {
+        "count": 1,
+        "transfer": 13784,
+        "decoded": 13484
+      },
+      "other": {
+        "count": 1,
+        "transfer": 1577,
+        "decoded": 1277
+      }
+    },
+    "heapMB": 5,
+    "debugBridge": true,
+    "scripts": [
+      {
+        "name": "index-CsILogOr.js",
+        "transfer": 852344,
+        "decoded": 852044
+      }
+    ],
+    "styles": [
+      {
+        "name": "index-1LD0WlUF.css",
+        "transfer": 258168,
+        "decoded": 257868
+      }
+    ]
+  },
+  "errors": []
+}

@@ -1,0 +1,45 @@
+
+> frostfall@1.0.0 build
+> tsc -b && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 2297 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                            0.71 kB │ gzip:   0.42 kB
+dist/assets/manrope-greek-800-normal-CaHnBDk-.woff2        4.50 kB
+dist/assets/manrope-greek-400-normal-BthBuw8k.woff2        4.55 kB
+dist/assets/manrope-greek-600-normal-kM78Z-UA.woff2        4.56 kB
+dist/assets/manrope-greek-700-normal-DMPWpWq6.woff2        4.57 kB
+dist/assets/manrope-greek-500-normal-BabIhmKn.woff2        4.64 kB
+dist/assets/manrope-cyrillic-800-normal-CM-rxHMs.woff2     6.99 kB
+dist/assets/manrope-cyrillic-400-normal-DFcDrPPi.woff2     7.21 kB
+dist/assets/manrope-cyrillic-700-normal-C6MCNxUe.woff2     7.22 kB
+dist/assets/manrope-cyrillic-600-normal-CphGDs7h.woff2     7.25 kB
+dist/assets/manrope-cyrillic-500-normal-ofjPMJYM.woff2     7.26 kB
+dist/assets/manrope-latin-ext-800-normal-DiatFeIZ.woff2    7.40 kB
+dist/assets/cinzel-latin-ext-500-normal-BeQ4ekTb.woff2     7.45 kB
+dist/assets/manrope-latin-ext-500-normal-DrrU_s4N.woff2    7.51 kB
+dist/assets/cinzel-latin-ext-600-normal--YOCGkVf.woff2     7.56 kB
+dist/assets/cinzel-latin-ext-700-normal-D04A8kvv.woff2     7.59 kB
+dist/assets/manrope-latin-ext-600-normal-Df3rx6Zu.woff2    7.62 kB
+dist/assets/manrope-latin-ext-400-normal-DRfzxHty.woff2    7.66 kB
+dist/assets/manrope-latin-ext-700-normal-CJWkQd1U.woff2    7.72 kB
+dist/assets/manrope-latin-800-normal-BG5vZigc.woff2       13.04 kB
+dist/assets/manrope-latin-500-normal-DTQRzwpT.woff2       13.37 kB
+dist/assets/manrope-latin-400-normal-gIwixObB.woff2       13.48 kB
+dist/assets/manrope-latin-600-normal-CbbrQ8B-.woff2       13.52 kB
+dist/assets/manrope-latin-700-normal-CXpbGuH5.woff2       13.60 kB
+dist/assets/cinzel-latin-500-normal-BjHu0leu.woff2        15.00 kB
+dist/assets/cinzel-latin-600-normal-DRWlvaVK.woff2        15.17 kB
+dist/assets/cinzel-latin-700-normal-T8u2Zdor.woff2        15.22 kB
+dist/assets/index-1LD0WlUF.css                           257.86 kB │ gzip:  85.05 kB
+dist/assets/index-CsILogOr.js                            852.04 kB │ gzip: 246.14 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 481ms

@@ -1,0 +1,16 @@
+
+> frostfall@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 D:/Google Drive/Documents/deepseek-harness/default-workspace/TowerDefense
+
+ ✓ src/state/storage.test.ts (7 tests) 5ms
+ ✓ src/audio/audio.test.ts (23 tests) 12ms
+ ✓ src/game/engine.test.ts (42 tests) 40ms
+
+ Test Files  3 passed (3)
+      Tests  72 passed (72)
+   Start at  19:38:33
+   Duration  270ms (transform 34%, import 31%, tests 28%, worker 7%)
+

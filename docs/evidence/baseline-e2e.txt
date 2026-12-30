@@ -1,0 +1,20 @@
+
+> frostfall@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:25792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 1 worker
+
+(node:16920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\game.spec.ts:81:3 › Frostfall — browser end-to-end › title, manual, settings and campaign selection (7.8s)
+  ok 2 [chromium] › tests\game.spec.ts:145:3 › Frostfall — browser end-to-end › core loop: build, call wave, speed up, clear, autosave and resume (24.2s)
+  ok 3 [chromium] › tests\game.spec.ts:210:3 › Frostfall — browser end-to-end › tower inspector: upgrades, mastery choice, targeting, abilities and selling (8.1s)
+  ok 4 [chromium] › tests\game.spec.ts:278:3 › Frostfall — browser end-to-end › pause freezes time; manual/settings round-trip; abandon needs confirmation (7.1s)
+  ok 5 [chromium] › tests\game.spec.ts:322:3 › Frostfall — browser end-to-end › victory → endless → campaign unlock → map 2 → defeat → retry (10.7s)
+  ok 6 [chromium] › tests\game.spec.ts:388:3 › Frostfall — browser end-to-end › settings: comfort switches, reduced-motion class, and reset progress (3.4s)
+  ok 7 [chromium] › tests\game.spec.ts:419:3 › Frostfall — browser end-to-end › six-pass archive: sealed deeper dark, unlock chain, Cinderforge → Riven Sky (8.7s)
+
+  7 passed (1.2m)

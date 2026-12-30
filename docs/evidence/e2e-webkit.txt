@@ -1,0 +1,17 @@
+[WebServer] (node:36636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 1 worker
+
+(node:8888) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [webkit] › tests\game.spec.ts:81:3 › Frostfall — browser end-to-end › title, manual, settings and campaign selection (16.5s)
+  ok 2 [webkit] › tests\game.spec.ts:145:3 › Frostfall — browser end-to-end › core loop: build, call wave, speed up, clear, autosave and resume (58.1s)
+  ok 3 [webkit] › tests\game.spec.ts:210:3 › Frostfall — browser end-to-end › tower inspector: upgrades, mastery choice, targeting, abilities and selling (12.3s)
+  ok 4 [webkit] › tests\game.spec.ts:278:3 › Frostfall — browser end-to-end › pause freezes time; manual/settings round-trip; abandon needs confirmation (12.0s)
+  ok 5 [webkit] › tests\game.spec.ts:322:3 › Frostfall — browser end-to-end › victory → endless → campaign unlock → map 2 → defeat → retry (19.0s)
+  ok 6 [webkit] › tests\game.spec.ts:388:3 › Frostfall — browser end-to-end › settings: comfort switches, reduced-motion class, and reset progress (10.5s)
+  ok 7 [webkit] › tests\game.spec.ts:419:3 › Frostfall — browser end-to-end › six-pass archive: sealed deeper dark, unlock chain, Cinderforge → Riven Sky (14.2s)
+  ok 8 [webkit] › tests\game.spec.ts:491:3 › Frostfall — browser end-to-end › corrupt saved run is rejected safely, preserved with recovery feedback, and a fresh run stays playable (15.1s)
+
+  8 passed (2.7m)

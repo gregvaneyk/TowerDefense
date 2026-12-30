@@ -83,6 +83,12 @@ interface Toast {
 
 const STEP = 1 / 60;
 const SPEEDS: Record<Speed, number> = { 1: 1, 2: 2, 3: 3 };
+/**
+ * Diagnostic bridge for browser QA and local development. Vite replaces `import.meta.env.DEV`
+ * with `false` in a normal production build, so the bridge is tree-shaken away. A test build
+ * can opt in explicitly with `VITE_FROSTFALL_DEBUG=1` (never enabled in CI's production build).
+ */
+const DEBUG_BRIDGE_ENABLED = import.meta.env.DEV || import.meta.env.VITE_FROSTFALL_DEBUG === '1';
 const TARGETING_CYCLE: TargetingMode[] = ['first', 'last', 'strong', 'near'];
 const TARGETING_LABEL: Record<TargetingMode, string> = {
   first: 'First',
@@ -503,6 +509,9 @@ export default function App() {
   // Small diagnostic surface used by browser QA and useful when reporting bugs.
   // `finish` exists only to exercise the results/progression screens quickly in automated tests.
   useEffect(() => {
+    // In production this branch is statically false and the bridge below is tree-shaken.
+    if (!DEBUG_BRIDGE_ENABLED) return;
+    const globalWindow = window as unknown as { __FROSTFALL__?: unknown };
     const debugApi = {
       getState: () => stateRef.current,
       getProgress: () => progressRef.current,
@@ -530,9 +539,9 @@ export default function App() {
         return true;
       },
     };
-    (window as unknown as { __FROSTFALL__?: typeof debugApi }).__FROSTFALL__ = debugApi;
+    globalWindow.__FROSTFALL__ = debugApi;
     return () => {
-      delete (window as unknown as { __FROSTFALL__?: typeof debugApi }).__FROSTFALL__;
+      delete globalWindow.__FROSTFALL__;
     };
   }, [startGame, finishRun]);
 

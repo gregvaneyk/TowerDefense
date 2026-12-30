@@ -12,8 +12,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:production": "node scripts/verify-production.mjs",
     "balance": "tsx scripts/balance.ts",
     "screenshots": "node scripts/capture.mjs"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "dependencies": {
     "@fontsource/cinzel": "^6.0.0",

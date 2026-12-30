@@ -1,7 +1,7 @@
 /**
  * Verifies the built production bundle in a real browser, independently of the Vite dev server.
  *
- * 1. Runs `vite preview` against the existing `dist/` output (run `npm run build` first).
+ * 1. Serves the existing `dist/` output with `scripts/launch.mjs` (no dev server / Vite).
  * 2. Asserts the diagnostic bridge is NOT exposed on `window` in production.
  * 3. Plays through title -> campaign -> live board using only real UI clicks.
  * 4. Fails on any page error, console error, failed request or missing canvas.
@@ -49,7 +49,7 @@ function freePort() {
 async function waitForUrl(url, child, timeoutMs = 30_000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    if (child.exitCode !== null) throw new Error(`vite preview exited early with code ${child.exitCode}`);
+    if (child.exitCode !== null) throw new Error(`static launcher exited early with code ${child.exitCode}`);
     try {
       const response = await fetch(url);
       if (response.ok) return;
@@ -65,8 +65,8 @@ const outArg = process.argv.find((value) => value.startsWith('--out='));
 const outFile = outArg ? outArg.slice('--out='.length) : '';
 const port = await freePort();
 const url = `http://127.0.0.1:${port}/`;
-const viteBin = resolve(root, 'node_modules', 'vite', 'bin', 'vite.js');
-const preview = spawn(process.execPath, [viteBin, 'preview', '--port', String(port), '--strictPort'], {
+const launcher = resolve(root, 'scripts', 'launch.mjs');
+const preview = spawn(process.execPath, [launcher, '--no-open', `--port=${port}`], {
   cwd: root,
   stdio: 'ignore',
   env: { ...process.env, FORCE_COLOR: '0' },

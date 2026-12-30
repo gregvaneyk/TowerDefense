@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "play": "node scripts/launch.mjs",
+    "start": "node scripts/launch.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
@@ -13,6 +15,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:production": "node scripts/verify-production.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run test:e2e && npm run test:production",
     "balance": "tsx scripts/balance.ts",
     "screenshots": "node scripts/capture.mjs"
   },

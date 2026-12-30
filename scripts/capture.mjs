@@ -1,20 +1,32 @@
 /**
  * Captures the screenshot tour in docs/screenshots from the real app.
  * Start the dev server first (`npm run dev -- --port 4173`), then run `npm run screenshots`.
- * Uses the system Chrome through playwright-core; set CHROME_PATH to override.
+ * Uses a system Chrome/Chromium/Edge when available (override with CHROME_PATH or
+ * PLAYWRIGHT_CHROMIUM_EXECUTABLE), otherwise falls back to Playwright's managed Chromium
+ * (`npx playwright install chromium`). Works on Windows, Linux Mint and macOS.
+ * The dev-only diagnostic bridge is required; run against `npm run dev`.
  */
 import { existsSync, mkdirSync } from 'node:fs';
+import { platform } from 'node:os';
 import { chromium } from 'playwright-core';
 
-const CHROME =
-  process.env.CHROME_PATH ??
-  [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  ].find((candidate) => existsSync(candidate));
-
-if (!CHROME) throw new Error('No Chrome/Edge executable found. Set CHROME_PATH.');
+const candidates = [
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+  process.env.CHROME_PATH,
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/snap/bin/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].filter(Boolean);
+const CHROME = candidates.find((candidate) => existsSync(candidate));
+if (!CHROME && platform() === 'linux') {
+  console.warn('No system Chromium found; trying Playwright-managed Chromium. If missing: npx playwright install chromium');
+}
 
 mkdirSync('docs/screenshots', { recursive: true });
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--mute-audio'] });

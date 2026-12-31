@@ -1,0 +1,19 @@
+VALIDATED frostgate/wanderer: 824 live snapshots
+VALIDATED frostgate/warden: 885 live snapshots
+VALIDATED frostgate/nightmare: 1207 live snapshots
+VALIDATED sundered/wanderer: 1041 live snapshots
+VALIDATED sundered/warden: 1176 live snapshots
+VALIDATED sundered/nightmare: 1499 live snapshots
+VALIDATED hollowcrown/wanderer: 1112 live snapshots
+VALIDATED hollowcrown/warden: 1172 live snapshots
+VALIDATED hollowcrown/nightmare: 1302 live snapshots
+VALIDATED drownedabbey/wanderer: 733 live snapshots
+VALIDATED drownedabbey/warden: 809 live snapshots
+VALIDATED drownedabbey/nightmare: 980 live snapshots
+VALIDATED cinderforge/wanderer: 698 live snapshots
+VALIDATED cinderforge/warden: 936 live snapshots
+VALIDATED cinderforge/nightmare: 1152 live snapshots
+VALIDATED rivensky/wanderer: 1232 live snapshots
+VALIDATED rivensky/warden: 1459 live snapshots
+VALIDATED rivensky/nightmare: 1122 live snapshots
+Total: 18 cases, 19,339 snapshots valid (validation after drainEvents, once per integer simulation second; exact balance script copy with observation only).

@@ -1,0 +1,107 @@
+HAL independent browser evidence — audited implementation 97e06f55f44703612e52f20cb63c9ebc17641162
+Debian 13, Node 24.24.0, npm 11.21.3, Playwright 1.66.1, Firefox 162.0.1 / WebKit 27.2
+
+Chromium original CLI, all 9 blocked at browser launch (missing /usr/lib/chromium/chromium; managed download HTTP 403).
+
+Firefox scenario results (initial combined run also had 9 WebKit environment launch failures):
+  ✓   1 [firefox] › tests/game.spec.ts:81:3 › Frostfall — browser end-to-end › title, manual, settings and campaign selection (21.9s)
+  ✓  11 [firefox] › tests/game.spec.ts:145:3 › Frostfall — browser end-to-end › core loop: build, call wave, speed up, clear, autosave and resume (1.4m)
+  ✓  12 [firefox] › tests/game.spec.ts:210:3 › Frostfall — browser end-to-end › tower inspector: upgrades, mastery choice, targeting, abilities and selling (22.3s)
+  ✘  13 [firefox] › tests/game.spec.ts:278:3 › Frostfall — browser end-to-end › pause freezes time; manual/settings round-trip; abandon needs confirmation (12.9s)
+  ✓  14 [firefox] › tests/game.spec.ts:322:3 › Frostfall — browser end-to-end › victory → endless → campaign unlock → map 2 → defeat → retry (35.3s)
+  ✓  15 [firefox] › tests/game.spec.ts:388:3 › Frostfall — browser end-to-end › settings: comfort switches, reduced-motion class, and reset progress (24.7s)
+  ✓  16 [firefox] › tests/game.spec.ts:419:3 › Frostfall — browser end-to-end › six-pass archive: sealed deeper dark, unlock chain, Cinderforge → Riven Sky (25.3s)
+  ✓  17 [firefox] › tests/game.spec.ts:491:3 › Frostfall — browser end-to-end › corrupt saved run is rejected safely, preserved with recovery feedback, and a fresh run stays playable (21.1s)
+  ✘  18 [firefox] › tests/game.spec.ts:549:3 › Frostfall — browser end-to-end › backup export/import: validation, cancel and confirmation, pre-import backup, restored campaign (55.3s)
+Firefox 7 passed / 2 failed.
+
+Firefox failures:
+  1) [firefox] › tests/game.spec.ts:278:3 › Frostfall — browser end-to-end › pause freezes time; manual/settings round-trip; abandon needs confirmation 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0.19999999999999998
+    Received:   0.19999999999999998
+
+      290 |     await expect(page.getByRole('dialog')).toHaveCount(0);
+      291 |     await page.waitForTimeout(450);
+    > 292 |     expect((await state(page)).time).toBeGreaterThan(frozenB.time);
+          |                                      ^
+      293 |
+      294 |     // Pause → Field Manual → back to pause → Settings → back to pause → resume.
+      295 |     await page.keyboard.press('p');
+        at tests/game.spec.ts:292:38
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+  2) [firefox] › tests/game.spec.ts:549:3 › Frostfall — browser end-to-end › backup export/import: validation, cancel and confirmation, pre-import backup, restored campaign 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.ff-import-dialog')
+    Expected: 0
+    Received: 1
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.ff-import-dialog') with timeout 12000ms
+      - waiting for locator('.ff-import-dialog')
+        27 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      615 |     await expect(confirmImport.getByRole('button', { name: /Cancel — keep my data/i })).toBeFocused();
+      616 |     await page.keyboard.press('Enter');
+    > 617 |     await expect(page.locator('.ff-import-dialog')).toHaveCount(0);
+          |                                                     ^
+      618 |     await expect(page.locator('[role="dialog"]')).toBeVisible(); // Settings remains open
+      619 |     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('frostfall.progress.v1') ?? '{}').maps.frostgate.cleared)).toEqual({});
+      620 |
+        at tests/game.spec.ts:617:53
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+
+WebKit rerun using temporary config (explicit installed executable path only, separate output directory):
+  ✓  1 [webkit] › tests/game.spec.ts:81:3 › Frostfall — browser end-to-end › title, manual, settings and campaign selection (43.8s)
+  ✓  2 [webkit] › tests/game.spec.ts:145:3 › Frostfall — browser end-to-end › core loop: build, call wave, speed up, clear, autosave and resume (1.2m)
+  ✓  3 [webkit] › tests/game.spec.ts:210:3 › Frostfall — browser end-to-end › tower inspector: upgrades, mastery choice, targeting, abilities and selling (29.9s)
+  ✘  4 [webkit] › tests/game.spec.ts:278:3 › Frostfall — browser end-to-end › pause freezes time; manual/settings round-trip; abandon needs confirmation (19.0s)
+  ✓  5 [webkit] › tests/game.spec.ts:322:3 › Frostfall — browser end-to-end › victory → endless → campaign unlock → map 2 → defeat → retry (36.8s)
+  ✓  6 [webkit] › tests/game.spec.ts:388:3 › Frostfall — browser end-to-end › settings: comfort switches, reduced-motion class, and reset progress (27.4s)
+  ✓  7 [webkit] › tests/game.spec.ts:419:3 › Frostfall — browser end-to-end › six-pass archive: sealed deeper dark, unlock chain, Cinderforge → Riven Sky (44.4s)
+  ✓  8 [webkit] › tests/game.spec.ts:491:3 › Frostfall — browser end-to-end › corrupt saved run is rejected safely, preserved with recovery feedback, and a fresh run stays playable (22.2s)
+  ✓  9 [webkit] › tests/game.spec.ts:549:3 › Frostfall — browser end-to-end › backup export/import: validation, cancel and confirmation, pre-import backup, restored campaign (36.6s)
+  1 failed
+    [webkit] › tests/game.spec.ts:278:3 › Frostfall — browser end-to-end › pause freezes time; manual/settings round-trip; abandon needs confirmation 
+  8 passed (5.6m)
+  1) [webkit] › tests/game.spec.ts:278:3 › Frostfall — browser end-to-end › pause freezes time; manual/settings round-trip; abandon needs confirmation 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0.2833333333333333
+    Received:   0.2833333333333333
+
+      290 |     await expect(page.getByRole('dialog')).toHaveCount(0);
+      291 |     await page.waitForTimeout(450);
+    > 292 |     expect((await state(page)).time).toBeGreaterThan(frozenB.time);
+          |                                      ^
+      293 |
+      294 |     // Pause → Field Manual → back to pause → Settings → back to pause → resume.
+      295 |     await page.keyboard.press('p');
+        at tests/game.spec.ts:292:38
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+
+Separate pause observations:
+{"name":"firefox","before":0.19999999999999998,"paused":0.19999999999999998,"at450":0.49999999999999994,"final":{"stateTime":0.49999999999999994,"visibility":"visible"},"observedResumeMs":476}
+{"name":"webkit","before":0.19999999999999998,"paused":0.19999999999999998,"at450":0.3,"final":{"stateTime":0.3,"visibility":"visible"},"observedResumeMs":2893}
+
+Production Firefox actual user-interface/geometry observations:
+{"w":1440,"h":900,"title":{"viewport":{"w":1440,"h":900},"doc":{"w":1440,"h":900},"canvas":null,"bridge":false},"campaign":{"viewport":{"w":1440,"h":900},"doc":{"w":1440,"h":900},"canvas":null,"bridge":false},"game":{"viewport":{"w":1440,"h":900},"doc":{"w":1440,"h":900},"canvas":{"x":26.916671752929688,"y":71,"width":994.5,"height":559.4000244140625,"top":71,"right":1021.4166717529297,"bottom":630.4000244140625,"left":26.916671752929688},"bridge":false},"errors":[],"requests":[]}
+{"activeImport":{"expectedMap":"sundered","actualMap":"frostgate","expectedSavedAt":123456,"actualSavedAt":1798756438602,"preImportMap":"frostgate","notice":"Backup imported. Campaign records, settings and saved vigil were replaced; an automatic copy of your previous local data was kept."}}
+{"w":1024,"h":768,"title":{"viewport":{"w":1024,"h":768},"doc":{"w":1024,"h":768},"canvas":null,"bridge":false},"campaign":{"viewport":{"w":1024,"h":768},"doc":{"w":1024,"h":768},"canvas":null,"bridge":false},"game":{"viewport":{"w":1024,"h":768},"doc":{"w":1024,"h":768},"canvas":{"x":15,"y":183.3000030517578,"width":660,"height":371.25,"top":183.3000030517578,"right":675,"bottom":554.5500030517578,"left":15},"bridge":false},"errors":[],"requests":[]}
+{"w":390,"h":844,"title":{"viewport":{"w":390,"h":844},"doc":{"w":390,"h":844},"canvas":null,"bridge":false},"campaign":{"viewport":{"w":390,"h":844},"doc":{"w":390,"h":1404},"canvas":null,"bridge":false},"game":{"viewport":{"w":390,"h":844},"doc":{"w":523,"h":1179},"canvas":{"x":9,"y":63,"width":372,"height":209.25,"top":63,"right":381,"bottom":272.25,"left":9},"bridge":false},"errors":[],"requests":[]}
+Title Settings import pointer path:
+{"titleImportPointerCancelPreserved":true,"map":"sundered","difficulty":"wanderer","score":5432,"importedSavedAt":1798756741578,"originalSavedAt":123456}
+Continue Vigil rendered imported run; DOM bridge absent true
+
+Production debug symbol scan: 0 matches, Firefox debug global false at all tested screens.

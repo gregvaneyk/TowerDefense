@@ -1,7 +1,38 @@
 # Frostfall — Build Progress & Continuity Notes
 
 > Working log and hand-off for the build. Every stage was committed and pushed to GitHub so work can resume from any
-> point. Last updated: 2026-12-29 (expansion complete — all 6 maps built, tested and pushed).
+> point. Last updated: 2027-01-01 (Hal stability checkpoint recovery and independent review).
+
+## Current status — stability branch under review (NOT release-ready)
+
+GitHub recovered 2027-01-01. Reviewed implementation: `dev/stability-and-improvements` at
+`97e06f55f44703612e52f20cb63c9ebc17641162`, eight commits ahead of `main` at
+`2fa2d8bd6d3f66a133ae79ee59af98a4e76add6d`, zero behind. No newer work at the start of review.
+The six-map release remains intact. This documentation checkpoint does not change game code or merge to main.
+Use the **current** [AGENTS.md](AGENTS.md), [NEXT-STEPS.md](docs/NEXT-STEPS.md) and
+[TEST-RESULTS.md](docs/TEST-RESULTS.md) instead of the historical counts and instructions below.
+
+| Stability commit (oldest first) | Scope | Current assessment |
+| --- | --- | --- |
+| `9981b57` | Baseline evidence and project-scoped approval | Implemented; independent lockfile install succeeded |
+| `64da85f` | Strict saved-state validation and recovery | Implemented; unit and full-map snapshot checks pass, recovery write-failure claim still open |
+| `bdcf57c` | Dev/test-only debug bridge | Normal production JS scan and Firefox live board passed |
+| `50415e8` | CI and browser matrix | Implemented tooling; latest remote E2E job failed, not release-certified |
+| `192e799` | Shared 60 Hz timestep | Verified in app and bot; 18/18 results exactly reproduced |
+| `fe6a136` | Lazy HUD and renderer | Built; entry JS 519.55 kB vs historical 852.04 kB; actual current load-time benchmark pending |
+| `0a0496e` | Validated backup transfer | Normal-case tests added, but two confirmed P0 safety defects block release |
+| `97e06f5` | Offline launcher and static production verification | Linux existing-dist and fresh-build HTTP smoke passed; Windows and full Chromium verifier not yet verified |
+
+**Independent results:** npm ci, typecheck, 123/123 unit tests (6 files), build; all 18 reference bot cases at 60 Hz
+match reported balance. 19,339 sampled live snapshots across those 18 campaigns validated. Normal built game booted
+in Firefox at 1440×900, 1024×768 and 390×844, debug bridge absent, zero page/console errors and failed requests;
+390×844 gameplay overflow is confirmed. Firefox E2E 7/9, WebKit E2E 8/9 (audit-only executable override); both failed the pause fixed-delay assertion, Firefox also failed keyboard Cancel in backup confirmation. Chromium launch blocked by environment. See TEST-RESULTS for evidence and limitations. GitHub Actions run
+52835366056 passed install/typecheck/unit/build, failed E2E, and skipped production verification.
+
+**P0 next task S09:** repair the live-run import overwrite on reload (actual production Firefox reproduction):
+import of a Sundered Reach saved run from live Frostgate Settings is followed by stale Frostgate autosave and misleading
+success. Next queued S10: fail-closed import/recovery when localStorage writes fail; S11: restore green CI. No balance,
+architecture, art or content changes. Do not merge, force-push, or deploy. Record and verify every new checkpoint.
 
 ## Mission
 
@@ -9,7 +40,7 @@ Build **Frostfall: The Last Bastion** — an original, modern dark-fantasy tower
 Warcraft III: The Frozen Throne custom tower-defense maps. Playable in the browser, polished, tested, and saved in
 `https://github.com/gregvaneyk/TowerDefense.git`.
 
-## Current status — COMPLETE
+## Historical six-map build status — COMPLETE (2026-12-29)
 
 | Stage | Description | State |
 | --- | --- | --- |
@@ -71,7 +102,7 @@ fit the existing layout; page switching selects the first pass on that page.
 - **Supporting files:** `scripts/balance.ts` (headless auto-player), `scripts/capture.mjs`, `playwright.config.ts`,
   `public/favicon.svg`.
 
-## Last verified results
+## Historical verification (original build; superseded by stability audit)
 
 - `npm run typecheck` → 0 errors.
 - `npm test` → **72/72** (engine 42, storage 7, audio 23).
@@ -85,13 +116,11 @@ fit the existing layout; page switching selects the first pass on that page.
 ## Access verification (if you resume work)
 
 - Repository: `https://github.com/gregvaneyk/TowerDefense.git` (public, default branch `main`).
-- Local path: `D:\Google Drive\Documents\deepseek-harness\default-workspace\TowerDefense`.
-- Credentials: Git Credential Manager is configured and authenticated; pushes succeeded repeatedly during the build.
-- Remote: `origin` → the URL above. Git identity: `viperce <50556094+viperce@users.noreply.github.com>`.
+- Remote: `origin` points to the repository URL above. Earlier machine-specific identity and authentication details intentionally omitted in the current documentation; historical commits are preserved.
 - GitHub CLI (`gh`) is not installed; use `git` and the GitHub REST API via PowerShell.
 - Verify with: `git status --short --branch`, `git log --oneline -8`, `git ls-remote origin`.
 
-## Resume / maintenance checklist
+## Historical resume / maintenance checklist (use AGENTS.md and docs/NEXT-STEPS.md now)
 
 1. `cd TowerDefense`; `npm install` if `node_modules` is missing (Node 20+; developed on Node 26).
 2. Run `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` to confirm the baseline.
@@ -101,13 +130,11 @@ fit the existing layout; page switching selects the first pass on that page.
    `docs/ENGINE_NOTES.md`, README and `docs/QA_REPORT.md`.
 5. Commit and push any changes; keep `PROGRESS.md` / `docs/DEVLOG.md` updated.
 
-## Environment facts
+## Historical DeepSeek environment facts
 
-- Windows, PowerShell (`pwsh`), Node v26.15.0, npm 11.21.3, Git 2.56.1, Chrome at
-  `C:\Program Files\Google\Chrome\Application\chrome.exe`.
+- Windows, PowerShell (`pwsh`), Node v26.15.0, npm 11.21.3, Git 2.56.1, system Chrome.
 - Vite dev/preview default: `http://127.0.0.1:4173`; preview smoke used `:4174`.
 - Playwright config uses system Chrome; set `CHROME_PATH` elsewhere.
-- DSH Web GUI (not the game) was `http://127.0.0.1:53175`; approval prompts were disabled.
 
 ## Working rules used
 
@@ -169,7 +196,7 @@ fit the existing layout; page switching selects the first pass on that page.
   then failed with a transport error before finishing. Always inspect the filesystem after a failure; `engine3`'s
   test suite was finished/fixed by the lead, `hud2` CSS landed, `engine3` docs were authored by lead. No unfinished
   agent is needed for the final build.
-- **Google Drive / file locks:** editing some existing files with `apply_patch` intermittently failed with Win32 EIO
+- **Synced workspace / file locks:** editing some existing files with `apply_patch` intermittently failed with Win32 EIO
   sharing violations; writes sometimes succeeded on retry or via PowerShell `[IO.File]::WriteAllText`. This affected
   editing only, never runtime.
 - **Screenshots/visual review:** the model had no image input; visual checks used DOM geometry, computed styles,
@@ -182,7 +209,7 @@ fit the existing layout; page switching selects the first pass on that page.
   `lead-widgets.tsx`, scratch scripts were deleted before the final commit. `dist/`, `node_modules/`, and root
   `screenshots/` are git-ignored; `docs/screenshots/` is committed.
 
-## Good next steps (optional)
+## Historical optional next steps (superseded by stability queue)
 
 1. Have a sighted human review `docs/screenshots/` and play one full Warden run for feel; tune ability numbers or
    Nightmare if needed.

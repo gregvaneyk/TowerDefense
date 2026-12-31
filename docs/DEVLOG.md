@@ -80,3 +80,18 @@ Short, factual notes on each stage. Newest entries at the bottom.
 - Extended `scripts/capture.mjs` and recaptured 15 screenshots incl. Deeper Dark archive and new maps; updated README
   gallery/table/features for six maps.
 - Final docs update, cleanup, commit and push (`map 6`). Original build + all three expansion maps complete.
+## 2026-12-30 — Eight stability implementation checkpoints
+
+DeepSeek advanced `dev/stability-and-improvements` from `main` (`2fa2d8b`) through `9981b57` (baseline/approval),
+`64da85f` (save validation/recovery), `bdcf57c` (debug isolation), `50415e8` (CI and browser tooling),
+`192e799` (shared 60 Hz), `fe6a136` (lazy renderer/HUD), `0a0496e` (backup transfer), and `97e06f5` (offline launcher).
+Existing original/expansion history remains unchanged; see `docs/BASELINE.md` and `docs/evidence/` for the delegated evidence.
+
+## 2027-01-01 — Hal independent stability review and continuity checkpoint
+
+Verified the two remote heads and eight-commit ancestry; independently installed lockfile dependencies, tested and built the
+exact implementation snapshot, reproduced 30/60 Hz results, validated sampled live state on all map/difficulty combinations,
+and inspected the running production UI. Found a real active-run backup import overwrite, storage-failure false success / data
+loss, nested dialog focus escape, phone-width overflow, and a red GitHub E2E run. See `docs/TEST-RESULTS.md` for detailed
+results, `docs/NEXT-STEPS.md` for the single assigned task S09, and `AGENTS.md` for the checkpoint workflow. No game-code,
+main-branch or deployment changes in this supervisor checkpoint.

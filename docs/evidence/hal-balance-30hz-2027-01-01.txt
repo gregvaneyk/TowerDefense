@@ -1,0 +1,35 @@
+Sensitivity mode: running reference bot at 30 Hz (game runs at 60 Hz).
+WIN   Frostgate Pass       Wanderer    wave 20/20  cleared 20  lives 25/25  gold  1819  score  70167  towers 14 (14 mastered)  14m42s
+WIN   Frostgate Pass       Warden      wave 20/20  cleared 20  lives 20/20  gold  1779  score  87175  towers 14 (14 mastered)  15m54s
+LOSS  Frostgate Pass       Nightmare   wave 20/20  cleared 19  lives  0/15  gold   204  score 116106  towers 14 (14 mastered)  20m09s
+WIN   The Sundered Reach   Wanderer    wave 20/20  cleared 20  lives 25/25  gold  1807  score  70167  towers 14 (14 mastered)  17m19s
+WIN   The Sundered Reach   Warden      wave 20/20  cleared 20  lives 20/20  gold  1769  score  87175  towers 14 (14 mastered)  19m25s
+LOSS  The Sundered Reach   Nightmare   wave 20/20  cleared 19  lives  0/15  gold   172  score 115834  towers 14 (14 mastered)  25m52s
+WIN   The Hollow Crown     Wanderer    wave 20/20  cleared 20  lives 23/23  gold  1796  score  70007  towers 14 (14 mastered)  18m26s
+WIN   The Hollow Crown     Warden      wave 20/20  cleared 20  lives 18/18  gold  1759  score  86975  towers 14 (14 mastered)  19m24s
+LOSS  The Hollow Crown     Nightmare   wave 20/20  cleared 19  lives  0/14  gold   141  score 115562  towers 14 (14 mastered)  22m50s
+WIN   The Drowned Abbey    Wanderer    wave 20/20  cleared 20  lives 25/25  gold  1852  score  70167  towers 14 (14 mastered)  12m15s
+WIN   The Drowned Abbey    Warden      wave 20/20  cleared 20  lives 14/20  gold  1489  score  84445  towers 14 (14 mastered)  14m04s
+LOSS  The Drowned Abbey    Nightmare   wave 20/20  cleared 19  lives  0/15  gold   233  score 116106  towers 14 (14 mastered)  16m13s
+WIN   Cinderforge          Wanderer    wave 20/20  cleared 20  lives 33/33  gold  1897  score  70807  towers 14 (14 mastered)  13m30s
+WIN   Cinderforge          Warden      wave 20/20  cleared 20  lives  3/26  gold   449  score  76870  towers 14 (14 mastered)  16m36s
+LOSS  Cinderforge          Nightmare   wave 15/20  cleared 14  lives  0/20  gold   150  score  58062  towers 12 (2 mastered)  14m18s
+WIN   The Riven Sky        Wanderer    wave 20/20  cleared 20  lives 22/40  gold   711  score  64175  towers 14 (14 mastered)  21m51s
+WIN   The Riven Sky        Warden      wave 20/20  cleared 20  lives  7/32  gold   413  score  76760  towers 14 (14 mastered)  24m57s
+LOSS  The Riven Sky        Nightmare   wave 15/20  cleared 14  lives  0/24  gold   179  score  57942  towers 12 (2 mastered)  19m38s
+
+Summary:
+  Frostgate Pass: 2/3 victories
+  The Sundered Reach: 2/3 victories
+  The Hollow Crown: 2/3 victories
+  The Drowned Abbey: 2/3 victories
+  Cinderforge: 2/3 victories
+  The Riven Sky: 2/3 victories
+
+Losses to investigate:
+  frostgate / nightmare: stopped at wave 20 (19 cleared) | leaks: W6:gravewarden(-5) W11:boneTyrant(-6) W20:hollowKing(-4) | bossMin: gravewarden=10% boneTyrant=21% paleMatriarch=0% hollowKing=6%
+  sundered / nightmare: stopped at wave 20 (19 cleared) | leaks: W6:gravewarden(-5) W10:wraith(-1) W10:wraith(-1) W11:boneTyrant(-6) W20:hollowKing(-2) | bossMin: gravewarden=9% boneTyrant=6% paleMatriarch=1% hollowKing=7%
+  hollowcrown / nightmare: stopped at wave 20 (19 cleared) | leaks: W6:gravewarden(-5) W11:boneTyrant(-6) W20:dreadknight(-2) W20:dreadknight(-1) | bossMin: gravewarden=20% boneTyrant=20% paleMatriarch=0% hollowKing=0%
+  drownedabbey / nightmare: stopped at wave 20 (19 cleared) | leaks: W6:gravewarden(-5) W11:boneTyrant(-6) W20:hollowKing(-4) | bossMin: gravewarden=17% boneTyrant=24% paleMatriarch=0% hollowKing=5%
+  cinderforge / nightmare: stopped at wave 15 (14 cleared) | leaks: W6:gravewarden(-5) W11:boneTyrant(-6) W15:dreadknight(-2) W15:dreadknight(-2) W15:dreadknight(-2) W15:dreadknight(-2) W15:paleMatriarch(-1) | bossMin: gravewarden=35% boneTyrant=39% paleMatriarch=7%
+  rivensky / nightmare: stopped at wave 15 (14 cleared) | leaks: W6:gravewarden(-5) W10:wraith(-1) W10:wraith(-1) W10:wraith(-1) W10:boneTyrant(-6) W11:golem(-2) W15:wraith(-1) W15:wraith(-1) W15:wraith(-1) W15:paleMatriarch(-5) | bossMin: gravewarden=39% boneTyrant=41% paleMatriarch=26%
